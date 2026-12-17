@@ -93,7 +93,7 @@
     {
       name: 'identidade',
       test: (n) => /(quem e voce|qual (e )?(o )?seu nome|como (voce )?se chama|o que voce e|voce e uma ia)/.test(n),
-      run: () => { V.bard?.set('cheer', 1800); return p('Eu sou <b>Virgílio</b>, o bardo do <b>virgilio.ia</b>! 🪶 Troquei as tavernas pelo seu navegador: organizo tarefas, crio scripts, desenho imagens, faço contas, pesquiso, vejo o clima, conto histórias e toco alaúde. Clique em mim para ouvir uma canção.'); }
+      run: () => { V.bard?.set('cheer', 1800); return p('Eu sou <b>Virgílio</b>, o bardo do <b>virgilio.ia</b>! 🪶 Troquei as tavernas pelo seu navegador: organizo tarefas, crio scripts, desenho imagens, faço contas, pesquiso, vejo o clima, conto histórias e toco alaúde. Fui criado pelo <b>Lian Evangelista</b>. Clique em mim para ouvir uma canção.'); }
     },
     {
       name: 'ajuda',

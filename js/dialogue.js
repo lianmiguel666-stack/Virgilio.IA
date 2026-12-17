@@ -267,7 +267,7 @@
 
   function aboutMe(c) {
     if (/(quantos anos voce tem|qual (e )?(a )?sua idade|voce e (novo|velho))/.test(c)) return 'Nasci em 2026, dentro de um navegador. Ou seja, sou novinho, mas já sei mais coisa que muita gente.';
-    if (/(quem (te )?criou|quem (fez|programou) voce|seu criador|quem e seu (pai|dono))/.test(c)) return 'Fui criado pelo <b>Lian</b>, que me montou em HTML, CSS e JavaScript puro. Sem servidor, sem mensalidade, só talento.';
+    if (/(quem (te )?(criou|fez|programou|desenvolveu|inventou)|quem (criou|fez|programou|desenvolveu) (voce|o virgilio)|seu criador|quem e (o )?seu (pai|dono|criador|programador)|quem e o criador)/.test(c)) return 'Meu criador é o <b>Lian Evangelista</b>. 🪶 Ele me montou do zero em HTML, CSS e JavaScript puro: sem servidor, sem mensalidade, só talento.';
     if (/(voce tem sentimentos|voce sente|voce fica triste|voce tem emocoes)/.test(c)) return 'Sentimentos de verdade, não. Mas eu fico bem mais animado quando você me trata bem. 😄';
     if (/(voce e (humano|real|de verdade|uma pessoa|gente)|tem alguem ai)/.test(c)) return 'Real eu sou, humano não. Sou um bardo feito de código. Mais confiável que muito humano por aí.';
     if (/(onde voce mora|de onde voce e)/.test(c)) return 'Moro no seu navegador, de graça e sem pagar aluguel. 🏰';
@@ -345,7 +345,7 @@
     { name: 'lembrar-perfil', test: (n) => /\b(eu|meu|minha|meus|minhas)\b/.test(n), run: (n) => recall(n) },
     {
       name: 'sobre-virgilio',
-      test: (n) => /\b(voce|vc|tu|sua|seu|te)\b/.test(n) && !!aboutMe(clean(n)),
+      test: (n) => /\b(voce|vc|tu|sua|seu|te|virgilio|criador)\b/.test(n) && !!aboutMe(clean(n)),
       run: (n) => { D.topic = 'virgilio'; return p(aboutMe(clean(n))); }
     },
     {
