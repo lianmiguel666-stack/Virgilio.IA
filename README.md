@@ -20,13 +20,27 @@ Quem responde é **Virgílio, o bardo**: um mascote em pixel art que fica parado
 | 📏 Conversões | `5 km em milhas`, `30 °c em fahrenheit`, `2 gb em mb`, `100 km/h em m/s` |
 | 📅 Datas | `quantos dias até o natal`, `que dia da semana foi 15/11/1889`, `idade de quem nasceu em 10/05/2008` |
 | 🌎 Pesquisa | `o que é fotossíntese`, `quem foi Santos Dumont` (Wikipedia), `clima em São Paulo` (Open-Meteo) |
-| 🧠 Memória | `meu nome é ...`, `moro em ...`, `lembre que minha cor favorita é azul`, `o que você sabe sobre mim` |
+| 🧠 Memória | `meu nome é ...`, `moro em ...`, `eu gosto de pizza`, `tenho 15 anos`, `minha cor favorita é azul`, `tenho um cachorro`, `o que você sabe sobre mim`, `esqueça que eu gosto de pizza` |
+| 💬 Conversa | `tudo bem?` → `bem e você?`, `estou triste`, `e você?`, `por quê?`, `kkkk`, `outra`, `repete`, `o que eu disse antes?`, `do que falamos da última vez?` |
+| 😏 Xingou? | Xingue o Virgílio e leve uma resposta bruta. Quanto mais xinga, pior fica. `desculpa` faz as pazes. |
 | ✍️ Textos | `resuma: (texto)`, `conte as palavras: (texto)`, `maiúsculas: (texto)` |
 | 🎲 Diversão | `conte uma piada`, `frase motivacional`, `curiosidade`, `jogue 2 dados`, `cara ou coroa`, `sorteie entre A, B e C`, `gere uma senha` |
 | 🧩 Extensões | `toque uma música`, `conte uma história sobre dragões`, `faça um poema sobre o mar`, `nota: ...`, `traduza para inglês: bom dia`, `100 dólares em reais` |
 | ⚙️ Ajustes | `modo escuro`, `ative a voz`, botão 🎤 para falar com ele |
 
 Também tem: painel de tarefas com filtros e exportação, modo foco (Pomodoro), calculadora segura (sem `eval`), conversor de unidades, gerador de código e gerador de imagens no "Laboratório".
+
+## Memória e conversa (v5)
+
+O Virgílio aprende sozinho enquanto você conversa, sem precisar de "lembre que":
+
+- **Perfil:** gostos, o que você não gosta, idade, profissão, estudo, de onde você é, bichos, favoritos ("meu time é o Flamengo") e qualquer "meu/minha X é Y". Pergunte depois: `qual meu time?`, `do que eu gosto?`, `quantos anos eu tenho?`.
+- **Entre sessões:** a conversa fica salva no navegador. Quando você volta e diz `oi`, ele lembra do que vocês falaram, pergunta se você melhorou (se estava triste) e lembra quantas vezes você xingou ele.
+- **Diálogo com várias mensagens:** ele faz perguntas de volta e entende a resposta ("tenho um cachorro" → "Qual o nome?" → "Rex"), responde `e você?` de acordo com o assunto, `por quê?` sobre a última resposta, `outra` depois de piada, `repete` e `o que eu disse antes?`.
+- **Humor:** `estou triste`, `to cansado`, `estou ansioso`, `to entediado` recebem respostas diferentes.
+- **Xingamentos:** respostas brutas e debochadas que vão escalando (sem palavrões pesados, preconceito ou ameaça). Pedir desculpa ou elogiar zera a contagem.
+
+Tudo fica em `localStorage` (chaves `virgilio.profile` e `virgilio.dialog`). `esqueça tudo` apaga.
 
 ## Gerador de código
 
@@ -81,6 +95,7 @@ js/image.js           gerador de imagens em canvas
 js/knowledge.js       piadas, curiosidades, Wikipedia, clima, textos, sorteios
 js/brain.js           o "cérebro" do chat: lista de habilidades
 js/extensions.js      extensões que ligam e desligam
+js/dialogue.js        memória do perfil, diálogo, humor e respostas a xingamentos
 js/app.js             interface: tarefas, lembretes, voz, chat
 assets/icon.svg       ícone
 ```
