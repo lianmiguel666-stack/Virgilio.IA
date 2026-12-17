@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <meta name="description" content="virgilio.ia: assistente pessoal que organiza tarefas, cria scripts, gera imagens, faz contas e pesquisa, direto no navegador.">
-  <link rel="stylesheet" href="css/style.css?v=5.3">
+  <link rel="stylesheet" href="css/style.css?v=5.4">
   <script>
     // aplica o tema salvo antes de desenhar a página (evita piscar)
     try { const t = (JSON.parse(localStorage.getItem('virgilio.settings')) || {}).theme; if (t === 'dark' || ((!t || t === 'auto') && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.dataset.theme = 'dark'; } catch (e) {}
@@ -215,7 +215,7 @@
               <button class="icon-button" id="clearDoneButton" type="button" title="Limpar tarefas concluídas">⌫</button>
             </div>
           </div>
-          <div class="focus-strip"><span><b>Modo foco</b> reserve um bloco para avançar sem distrações.</span><button id="focusButton" type="button"><span id="focusLabel">Iniciar</span> <strong id="focusTimer">25:00</strong></button></div>
+          <div class="focus-strip"><span><b>Seu dia</b> eu divido suas tarefas entre manhã, tarde e noite.</span><div class="focus-buttons"><button class="plan-button" id="planDayButton" type="button">🗓️ Planejar o dia</button><button id="focusButton" type="button"><span id="focusLabel">Iniciar</span> <strong id="focusTimer">25:00</strong></button></div></div>
           <div id="taskList" class="task-list"></div>
           <div id="emptyState" class="empty-state" hidden>
             <div class="empty-icon">✦</div>
@@ -251,7 +251,7 @@
             <button class="suggestion" type="button" data-prompt="O que devo fazer primeiro?">O que priorizar?</button>
             <button class="suggestion" type="button" data-prompt="Organize minhas tarefas">Organizar meu dia</button>
             <button class="suggestion" type="button" data-prompt="Crie um jogo da velha em HTML">Criar um script</button>
-            <button class="suggestion" type="button" data-prompt="me lembre em 10 minutos de beber água">Lembrete</button>
+            <button class="suggestion" type="button" data-prompt="monte um plano de marketing">Plano de marketing</button>
             <button class="suggestion" type="button" data-prompt="conte uma curiosidade">Curiosidade</button>
             <button class="suggestion" type="button" data-prompt="ajuda">O que você faz?</button>
           </div>
@@ -274,7 +274,8 @@
       <label for="taskTitle">O que precisa ser feito?</label>
       <input id="taskTitle" required maxlength="90" placeholder="Ex.: revisar apresentação do projeto">
       <div class="form-row"><div><label for="taskCategory">Área</label><select id="taskCategory"><option>Trabalho</option><option>Pessoal</option><option>Estudo</option><option>Casa</option></select></div><div><label for="taskPriority">Prioridade</label><select id="taskPriority"><option value="high">Alta</option><option value="medium" selected>Média</option><option value="low">Baixa</option></select></div></div>
-      <label for="taskDuration">Tempo estimado</label><select id="taskDuration"><option value="15">15 minutos</option><option value="25" selected>25 minutos</option><option value="45">45 minutos</option><option value="60">1 hora</option></select>
+      <label for="taskDuration">Tempo estimado</label><select id="taskDuration"><option value="15">15 minutos</option><option value="25" selected>25 minutos</option><option value="45">45 minutos</option><option value="60">1 hora</option><option value="90">1h30</option><option value="120">2 horas</option></select>
+      <label for="taskPeriod">Quando fazer?</label><select id="taskPeriod"><option value="">Tanto faz (o Virgílio escolhe)</option><option value="manha">🌅 Manhã</option><option value="tarde">☀️ Tarde</option><option value="noite">🌙 Noite</option></select>
       <label class="date-check"><input type="checkbox" id="taskToday" checked><span>Fazer hoje</span></label>
       <button class="primary-button full" type="submit" value="save">Adicionar tarefa <span>→</span></button>
     </form>
@@ -291,19 +292,21 @@
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="js/core.js?v=5.3"></script>
-  <script src="js/mascot.js?v=5.3"></script>
-  <script src="js/math.js?v=5.3"></script>
-  <script src="js/templates-extra.js?v=5.3"></script>
-  <script src="js/templates-programs.js?v=5.3"></script>
-  <script src="js/codegen.js?v=5.3"></script>
-  <script src="js/highlight.js?v=5.3"></script>
-  <script src="js/image.js?v=5.3"></script>
-  <script src="js/knowledge.js?v=5.3"></script>
-  <script src="js/brain.js?v=5.3"></script>
-  <script src="js/extensions.js?v=5.3"></script>
-  <script src="js/games.js?v=5.3"></script>
-  <script src="js/dialogue.js?v=5.3"></script>
-  <script src="js/app.js?v=5.3"></script>
+  <script src="js/core.js?v=5.4"></script>
+  <script src="js/mascot.js?v=5.4"></script>
+  <script src="js/math.js?v=5.4"></script>
+  <script src="js/templates-extra.js?v=5.4"></script>
+  <script src="js/templates-programs.js?v=5.4"></script>
+  <script src="js/codegen.js?v=5.4"></script>
+  <script src="js/highlight.js?v=5.4"></script>
+  <script src="js/image.js?v=5.4"></script>
+  <script src="js/knowledge.js?v=5.4"></script>
+  <script src="js/brain.js?v=5.4"></script>
+  <script src="js/extensions.js?v=5.4"></script>
+  <script src="js/games.js?v=5.4"></script>
+  <script src="js/dialogue.js?v=5.4"></script>
+  <script src="js/planner.js?v=5.4"></script>
+  <script src="js/business.js?v=5.4"></script>
+  <script src="js/app.js?v=5.4"></script>
 </body>
 </html>
