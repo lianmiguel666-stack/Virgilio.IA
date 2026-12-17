@@ -32,7 +32,7 @@ Também tem: painel de tarefas com filtros e exportação, modo foco (Pomodoro),
 
 ## Memória e conversa (v5)
 
-Quando você entra pela primeira vez, o Virgílio pergunta **"Como posso te chamar?"** e usa esse nome no site todo (saudação, cabeçalho, campo do chat, título da aba e respostas). Nenhum nome vem de fábrica. Ele guarda para sempre (até você dizer "meu nome é ..." de novo).
+Quando você entra pela primeira vez, o Virgílio pergunta **"Como posso te chamar?"** e usa esse nome no site todo (saudação, cabeçalho, campo do chat, título da aba e respostas). Nenhum nome vem de fábrica. Pergunte "quem te criou?" e ele responde que foi o **Lian Evangelista**. Ele guarda para sempre (até você dizer "meu nome é ..." de novo).
 
 O visual também ficou mais limpo: o chat fica em destaque no topo, ao lado das tarefas, com menos caixas e rótulos na tela.
 
