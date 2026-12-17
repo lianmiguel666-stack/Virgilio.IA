@@ -124,8 +124,8 @@
 
   // API usada pelo chat (brain.js)
   V.tasksApi = {
-    add({ title, category = 'Trabalho', priority = 'medium', duration = 25, today = true }) {
-      const task = { id: uid(), title: title.trim().slice(0, 90), category, priority, duration: Number(duration), today, status: 'open', createdAt: Date.now() };
+    add({ title, category = 'Trabalho', priority = 'medium', duration = 25, today = true, period = '' }) {
+      const task = { id: uid(), title: title.trim().slice(0, 90), category, priority, duration: Number(duration), today, period, status: 'open', createdAt: Date.now() };
       tasks.push(task); saveTasks(); renderTasks();
       return task;
     },
@@ -138,6 +138,8 @@
       return pool.find((t) => normalize(t.title) === q) || pool.find((t) => normalize(t.title).includes(q) || q.includes(normalize(t.title)))
         || pool.find((t) => q.split(/\s+/).filter((w) => w.length > 3).some((w) => normalize(t.title).includes(w)));
     },
+    setToday(id, today) { const t = tasks.find((x) => x.id === id); if (t) { t.today = today; saveTasks(); renderTasks(); } },
+    setPeriod(id, period) { const t = tasks.find((x) => x.id === id); if (t) { t.period = period; saveTasks(); renderTasks(); } },
     setStatus(id, status) { const t = tasks.find((x) => x.id === id); if (t) { t.status = status; saveTasks(); renderTasks(); } },
     remove(id) { tasks = tasks.filter((t) => t.id !== id); saveTasks(); renderTasks(); },
     best() {
@@ -164,6 +166,7 @@
             <span class="tag">${escapeHtml(t.category)}</span>
             <span class="tag">${t.duration} min</span>
             ${t.today ? '<span class="tag today">Hoje</span>' : ''}
+            ${t.period ? `<span class="tag period">${{ manha: '🌅 Manhã', tarde: '☀️ Tarde', noite: '🌙 Noite' }[t.period] || ''}</span>` : ''}
             ${t.status === 'doing' ? '<span class="tag medium">Em andamento</span>' : ''}
           </div>
         </div>
@@ -200,13 +203,14 @@
 
     $('#openTaskButton').addEventListener('click', open);
     $('#emptyAddButton').addEventListener('click', open);
+    $('#planDayButton')?.addEventListener('click', () => V.app.sendToChat('organize meu dia'));
     dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close('cancel'); });
 
     form.addEventListener('submit', (e) => {
       if (e.submitter && e.submitter.value === 'cancel') return;
       const title = $('#taskTitle').value.trim();
       if (!title) { e.preventDefault(); return; }
-      V.tasksApi.add({ title, category: $('#taskCategory').value, priority: $('#taskPriority').value, duration: $('#taskDuration').value, today: $('#taskToday').checked });
+      V.tasksApi.add({ title, category: $('#taskCategory').value, priority: $('#taskPriority').value, duration: $('#taskDuration').value, today: $('#taskToday').checked, period: $('#taskPeriod').value });
       toast('Tarefa adicionada');
     });
 

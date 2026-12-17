@@ -559,3 +559,11 @@ body.chat-expanded { overflow: hidden; }
   .stat-card strong { font-size: 22px; }
   .stat-card p, .stat-icon { display: none; }
 }
+
+/* v5.4 — planejar o dia */
+.focus-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+.focus-strip button.plan-button { background: var(--brand); }
+.tag.period { background: var(--brand-soft); color: var(--brand); }
+.plan-period { margin: 10px 0 4px; font-weight: 700; }
+.plan-period small { font-weight: 500; color: var(--muted); }
+.plan-free { color: var(--muted); font-size: 13px; margin: 2px 0 6px; }

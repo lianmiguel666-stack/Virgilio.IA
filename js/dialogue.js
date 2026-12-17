@@ -174,7 +174,8 @@
       if (!m[3]) D.expect = (n2, t2) => { const w = clean(n2); if (words(w) > 3 || COMMAND.test(w)) return null; profile.pets[profile.pets.length - 1] = pet + ' chamado ' + capitalize(tidy(t2)); saveProfile(); return p(`${escapeHtml(capitalize(tidy(t2)))}! Nome bonito. Guardei. 🐾`); };
       return p(`Que legal, ${escapeHtml(pet)}! 🐾 Guardei.`) + (m[3] ? '' : p('Qual o nome?'));
     }
-    // trabalho / estudo
+    // trabalho / estudo ("estudo de manhã" é horário, não curso: fica com o planejador)
+    if (/^(?:eu )?(?:trabalho|estudo|to estudando|estou estudando)\s+(?:de|pela|a|na|no|à)\s+(manha|tarde|noite)/.test(c)) return null;
     if ((m = c.match(/^(?:eu )?(?:trabalho (?:com|como|na|no|em)|sou (?:formad[oa]|graduad[oa]) em)\s+(.+)$/))) {
       profile.work = tidy(orig(n, text, m[1])); saveProfile(); D.topic = { kind: 'job' };
       D.expect = expectYesNo(() => p('Que bom! Trabalhar com o que gosta é raro.'), () => p('Puxa. Se quiser, eu te ajudo a organizar as tarefas pra sobrar mais tempo pro que você gosta.'));

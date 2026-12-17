@@ -100,7 +100,8 @@
       test: (n) => /^(ajuda|help|comandos|menu|\?)$|o que (voce )?(faz|sabe|pode)(?! sobre)|suas funcoes|me ajuda com o que/.test(n),
       run: () => p('Aqui vai tudo o que eu sei fazer:') + list([
         '📋 <b>Tarefas:</b> "adicionar tarefa estudar 45 min urgente", "terminei estudar", "minhas tarefas", "apague a tarefa X"',
-        '🗓️ <b>Planejar:</b> "o que fazer primeiro?", "organize meu dia", "iniciar foco"',
+        '🗓️ <b>Planejar o dia:</b> "organize meu dia" (divide em manhã, tarde e noite), "tenho tempo de manhã e à noite", "estou livre das 14h às 18h", "mova academia para a noite", "o que fazer primeiro?"',
+        '📈 <b>Empreender:</b> "monte um plano de marketing", "trilha do empreendedor", "calcular preço custo 15 margem 40%", "ponto de equilíbrio", "análise FOFA", "pitch", "bio para instagram", "ideias de post"',
         '⏰ <b>Lembretes:</b> "me lembre em 10 minutos de beber água", "me lembre às 18h de ligar pra mãe", "timer de 5 minutos"',
         '💻 <b>Scripts:</b> "crie um jogo da velha em HTML", "cronômetro em JS", "quiz em python" e depois "agora em HTML"',
         '🎨 <b>Imagens:</b> "gere uma imagem de pôr do sol na praia"',
@@ -320,14 +321,17 @@
         const durMatch = title.match(/\s*(?:em|por|de|,)?\s*(\d+)\s*(min|minutos|h|hora|horas)\b/i);
         let duration = 25;
         if (durMatch) { duration = /h/i.test(durMatch[2]) ? Number(durMatch[1]) * 60 : Number(durMatch[1]); title = title.replace(durMatch[0], '').trim(); }
+        let period = '';
+        const pm = title.match(/\s*,?\s*(?:hoje\s+)?(?:de|pela|à|a|na|no)\s+(manh[ãa]|tarde|noite)(?![a-zà-ú])/i);
+        if (pm && !/mais\s+$/i.test(title.slice(0, pm.index))) { period = normalize(pm[1]); title = title.replace(pm[0], '').trim(); }
         const today = !/amanh[ãa]|semana que vem|depois/i.test(title);
         title = title.replace(/\s*(para\s+|pra\s+)?(amanh[ãa]|hoje|semana que vem)\s*$/i, '').trim();
         const category = /estud|prova|ler|aula|curso|li[cç][aã]o|dever|trabalho escolar|revis/i.test(title) ? 'Estudo'
           : /casa|limpar|lavar|cozinh|comprar|mercado|arrumar|louça|roupa/i.test(title) ? 'Casa'
           : /academia|treino|m[eé]dico|amig|fam[ií]l|m[aã]e|pai|anivers/i.test(title) ? 'Pessoal' : 'Trabalho';
         if (title.length < 2) return p('Qual é a tarefa? Ex.: "adicionar tarefa revisar o projeto".');
-        const t = V.tasksApi.add({ title: capitalize(title), category, priority, duration, today });
-        return p(`Anotado! <b>${escapeHtml(t.title)}</b> (${{ high: 'alta', medium: 'média', low: 'baixa' }[priority]} prioridade, ${category}, ${duration} min${today ? ', hoje' : ''}).`);
+        const t = V.tasksApi.add({ title: capitalize(title), category, priority, duration, today, period });
+        return p(`Anotado! <b>${escapeHtml(t.title)}</b> (${{ high: 'alta', medium: 'média', low: 'baixa' }[priority]} prioridade, ${category}, ${duration} min${today ? ', hoje' : ''}${period ? ', ' + { manha: 'de manhã', tarde: 'à tarde', noite: 'à noite' }[period] : ''}).`) + p('<small>Quando tiver várias, diga "organize meu dia" que eu divido entre manhã, tarde e noite.</small>');
       }
     },
     {

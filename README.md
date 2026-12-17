@@ -46,6 +46,20 @@ O Virgílio aprende sozinho enquanto você conversa, sem precisar de "lembre que
 
 Tudo fica em `localStorage` (chaves `virgilio.profile` e `virgilio.dialog`). `esqueça tudo` apaga.
 
+## Planejar o dia por períodos (v5.4)
+
+Para quem tem tempo mas não sabe gerir. Diga **"organize meu dia"** (ou toque em **🗓️ Planejar o dia**) e o Virgílio divide suas tarefas entre 🌅 manhã, ☀️ tarde e 🌙 noite, com horário de cada uma, pausas, quanto tempo livre sobra e uma sugestão do que fazer com ele. No fim, ele oferece lembretes para o começo de cada período.
+
+- Período na tarefa: `preciso estudar 1 hora de manhã`, `tenho que lavar a roupa à noite`, ou o campo "Quando fazer?" no formulário.
+- Seus horários: `tenho tempo de manhã e à noite`, `à tarde eu trabalho`, `estou livre das 14h às 18h`, `acordo às 7`, `durmo às 23h`, `quanto tempo livre eu tenho?`, `resetar horários`.
+- Ajustes: `mova academia para a noite`, `organize meu dia de amanhã`, `passa pra amanhã`.
+
+## Mentor de empreendedores (v5.4)
+
+- **Plano de marketing:** `monte um plano de marketing` → 3 perguntas (negócio, cliente, verba) → posicionamento, persona, funil, canais, calendário da semana, ofertas, divisão do orçamento, métricas e plano de 30 dias. Dá para copiar ou baixar em `.md`.
+- **Trilha do Empreendedor:** 10 aulas com exercício (`trilha do empreendedor`, `aula 1`, `próxima aula`).
+- **Ferramentas:** `calcular preço custo 15 margem 40% taxa 5%`, `ponto de equilíbrio custos fixos 2000 preço 50 custo 20`, `análise FOFA para minha barbearia`, `pitch para minha loja`, `nomes para minha empresa de doces`, `bio para instagram da minha loja`, `ideias de post para minha hamburgueria`, `slogan para ...`, `como conseguir os primeiros clientes`, `o que é funil / persona / MEI / ticket médio`.
+
 ## Gerador de código
 
 Linguagens: **HTML, CSS, JavaScript, Python e PHP**, com cores no código, explicação de como funciona e o comando para rodar.
@@ -100,6 +114,8 @@ js/knowledge.js       piadas, curiosidades, Wikipedia, clima, textos, sorteios
 js/brain.js           o "cérebro" do chat: lista de habilidades
 js/extensions.js      extensões que ligam e desligam
 js/dialogue.js        memória do perfil, diálogo, humor e respostas a xingamentos
+js/planner.js         planejamento do dia por períodos e horários livres
+js/business.js        mentor de empreendedores: marketing, aulas e calculadoras
 js/app.js             interface: tarefas, lembretes, voz, chat
 assets/icon.svg       ícone
 ```
