@@ -122,7 +122,7 @@
       test: (n) => /^(meu nome e|me chame de|pode me chamar de|eu me chamo)\s+\S/.test(n),
       run: (n, text) => {
         const name = capitalize(after(text, /(?:meu nome é|meu nome e|me chame de|pode me chamar de|eu me chamo)\s+(.+)/i).split(/\s+/).slice(0, 3).join(' '));
-        settings.name = name; saveSettings(); V.app.refreshHeader();
+        settings.name = name; settings.nameKnown = true; saveSettings(); V.app.refreshHeader();
         return p(`Prazer, <b>${escapeHtml(name)}</b>! Vou te chamar assim daqui pra frente.`);
       }
     },

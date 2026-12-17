@@ -520,7 +520,7 @@
       const fn = D.expect; D.expect = null;
       try { out = await fn(n, text); } catch { out = null; }
       if (out) skill = 'expect';
-    } else D.expect = null;
+    }
 
     // 2. cérebro normal (com as habilidades de diálogo na frente)
     if (!out) { out = await baseThink(text); skill = V.brainCtx.lastSkill; }
@@ -533,6 +533,11 @@
     if (skill === 'piada' || skill === 'curiosidade') D.topic = skill;
     if (skill !== 'xingamento' && skill !== 'desculpa' && skill !== 'elogio' && D.streak && Math.random() < 0.3) D.streak = Math.max(0, D.streak - 1);
 
+    // ainda sem nome? continua esperando a resposta e lembra de perguntar
+    if (D.askedName && !settings.nameKnown) {
+      if (!D.expect) D.expect = askNameExpect;
+      if (skill !== 'xingamento' && !D.nameNudged) { D.nameNudged = true; out += p('<small>Aliás, ainda não sei seu nome. Como você se chama?</small>'); }
+    }
     D.lastReply = out; D.lastSkill = skill; D.firstReply = false;
     dialog.turns.push({ u: text.slice(0, 200), s: skill, a: plain(out).slice(0, 160), t: Date.now() });
     if (dialog.turns.length > MAX_TURNS) dialog.turns = dialog.turns.slice(-MAX_TURNS);
@@ -541,5 +546,28 @@
     return out;
   };
 
-  V.dialog = { profile: () => profile, history: () => dialog.turns, ctx: D, insultGroup };
+  /* ---------- Perguntar o nome ao entrar ---------- */
+  function captureName(n, text) {
+    const c = clean(n);
+    if (COMMAND.test(c) && !/^(meu nome|me chamo|eu me chamo|pode me chamar|me chame)/.test(c)) return null;
+    let raw = text.trim().replace(/[!?.,;]+$/g, '')
+      .replace(/^(oi|ola|olá|e ai|eai|opa|salve)[,!]?\s+/i, '')
+      .replace(/^(meu nome (é|e)|me chamo|eu me chamo|pode me chamar de|me chame de|eu sou (o|a)|sou (o|a)|sou|é|e)\s+/i, '');
+    const parts = raw.split(/\s+/).filter(Boolean);
+    if (!parts.length || parts.length > 4 || !/^[\p{L}][\p{L}' -]*$/u.test(raw)) return null;
+    const nm = parts.slice(0, 3).map((w) => capitalize(w.toLowerCase())).join(' ');
+    settings.name = nm; settings.nameKnown = true; V.saveSettings(); V.app?.refreshHeader();
+    V.bard?.set('cheer', 1800);
+    D.topic = { kind: 'name' };
+    return p(`Prazer, <b>${escapeHtml(nm)}</b>! 🪶 Pronto, guardei seu nome e não esqueço mais.`) +
+      p('Eu organizo tarefas, crio códigos, desenho, faço contas, conto piadas e lembro das coisas que você me conta. Escreva <b>ajuda</b> para ver tudo. E aí, como você está?');
+  }
+  function askName() {
+    D.askedName = true; D.expect = askNameExpect;
+    V.bard?.set('cheer', 1500);
+    return p(pick(['Saudações, viajante! Eu sou o <b>Virgílio</b>, o bardo do virgilio.ia. 🪶', 'Olá! Eu sou o <b>Virgílio</b>, bardo e assistente. 🪶'])) + p('Antes de tudo: <b>qual é o seu nome?</b>');
+  }
+  const askNameExpect = (n, t) => { const r = captureName(n, t); if (r) D.topic = 'humor'; return r; };
+
+  V.dialog = { askName, profile: () => profile, history: () => dialog.turns, ctx: D, insultGroup };
 })();

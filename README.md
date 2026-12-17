@@ -32,6 +32,10 @@ Também tem: painel de tarefas com filtros e exportação, modo foco (Pomodoro),
 
 ## Memória e conversa (v5)
 
+Quando você entra pela primeira vez, o Virgílio pergunta **qual é o seu nome** e guarda para sempre (até você dizer "meu nome é ..." de novo).
+
+O visual também ficou mais limpo: o chat fica em destaque no topo, ao lado das tarefas, com menos caixas e rótulos na tela.
+
 O Virgílio aprende sozinho enquanto você conversa, sem precisar de "lembre que":
 
 - **Perfil:** gostos, o que você não gosta, idade, profissão, estudo, de onde você é, bichos, favoritos ("meu time é o Flamengo") e qualquer "meu/minha X é Y". Pergunte depois: `qual meu time?`, `do que eu gosto?`, `quantos anos eu tenho?`.

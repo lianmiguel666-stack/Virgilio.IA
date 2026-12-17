@@ -493,3 +493,69 @@ body.chat-expanded { overflow: hidden; }
   .assistant-header { flex-wrap: wrap; }
   .assistant-actions { gap: 4px; }
 }
+
+/* =========================================================
+   v5 — visual mais limpo
+   Chat em destaque, menos caixas e menos rótulos.
+   ========================================================= */
+:root { --radius: 22px; --shadow: 0 1px 2px rgba(15, 27, 51, .03), 0 12px 32px -12px rgba(15, 27, 51, .10); --line: #e3eaf5; }
+:root[data-theme="dark"] { --shadow: 0 1px 2px rgba(0, 0, 0, .2), 0 12px 32px -12px rgba(0, 0, 0, .5); }
+
+/* menos coisas na tela */
+.telegram-link, .date-pill:not(.weather-pill), .hero-chips, .update-banner, .apps-panel,
+.section-kicker, .online-status, .lab-status, .disclaimer, .eyebrow { display: none !important; }
+.suggestion-row .suggestion:nth-child(n+5) { display: none; }
+
+/* ordem: saudação → chat e tarefas → resumo → laboratório */
+.dashboard { display: flex; flex-direction: column; gap: 24px; }
+.welcome-row { order: 0; padding: 20px 0 0; align-items: center; }
+.content-grid { order: 1; grid-template-columns: 1.35fr 1fr; gap: 24px; }
+.assistant-panel { order: -1; }
+.stats-grid { order: 2; }
+.lab-panel { order: 3; }
+
+/* cabeçalho */
+.topbar { padding-top: 22px; padding-bottom: 6px; }
+.welcome-main h1 { font-size: clamp(30px, 4vw, 44px); }
+.subtitle { font-size: 16px; }
+
+/* cartões mais leves */
+.panel { border-color: var(--line); padding: 26px; }
+.panel-heading h2 { font-size: 20px; }
+
+/* chat */
+.assistant-panel { gap: 14px; }
+.assistant-header { padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.chat-window { height: 520px; padding: 6px 4px; gap: 14px; }
+.chat-window .bubble { border-radius: 18px 18px 18px 6px; padding: 12px 16px; line-height: 1.55; }
+.user-message .bubble { border-radius: 18px 18px 6px 18px; }
+.suggestion-row { gap: 8px; }
+.suggestion { background: transparent; }
+.chat-form input { border-radius: 14px; }
+.assistant-actions .icon-button.small { border-color: transparent; background: transparent; opacity: .65; }
+.assistant-actions .icon-button.small:hover { opacity: 1; background: var(--surface-2); }
+
+/* resumo do dia: discreto */
+.stat-card { box-shadow: none; padding: 16px 20px; }
+.stat-focus { background: var(--surface); color: var(--ink); border-color: var(--line); }
+.stat-focus p, .stat-focus .stat-label { color: var(--muted); }
+.stat-focus .stat-icon { background: var(--brand-soft); color: var(--brand); }
+.stat-focus .progress-line { background: var(--surface-2); }
+.stat-card strong { font-size: 30px; }
+
+/* tarefas */
+.focus-strip { background: var(--surface-2); }
+
+@media (max-width: 900px) {
+  .content-grid { grid-template-columns: 1fr; }
+  .chat-window { height: 440px; }
+}
+@media (max-width: 560px) {
+  .panel { padding: 18px; }
+  .welcome-row { padding-top: 8px; }
+  .chat-window { height: 60vh; }
+  .stats-grid { grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .stat-card { padding: 12px; grid-column: auto !important; }
+  .stat-card strong { font-size: 22px; }
+  .stat-card p, .stat-icon { display: none; }
+}
