@@ -41,7 +41,7 @@ window.V = window.V || {};
   };
 
   // Configurações do usuário (nome, tema, voz)
-  const settings = Object.assign({ name: 'Lian', theme: 'auto', voice: false }, store.get(STORAGE.settings, {}));
+  const settings = Object.assign({ name: 'amigo', nameKnown: false, theme: 'auto', voice: false }, store.get(STORAGE.settings, {}));
   const saveSettings = () => store.set(STORAGE.settings, settings);
 
   let toastTimer;

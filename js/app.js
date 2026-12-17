@@ -509,6 +509,11 @@
   function renderChatHistory() {
     const win = $('#chatWindow');
     win.innerHTML = '';
+    if (!settings.nameKnown && V.dialog) {
+      chatHistory.forEach((m) => { const el = addMessage(m.role, m.html, false); $('time', el).textContent = m.time; });
+      addMessage('ai', V.dialog.askName(), false);
+      return;
+    }
     if (!chatHistory.length) {
       addMessage('ai', p(`Oi, ${escapeHtml(settings.name)}. Eu sou o <b>virgilio.ia</b> e organizo o ruído com você. O que precisa sair do papel hoje?`) +
         p('<small>Dica: escreva "ajuda" para ver tudo o que eu sei fazer, ou toque no 🎤 para falar comigo.</small>'));
