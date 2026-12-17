@@ -650,5 +650,6 @@
     'gere uma imagem de pôr do sol na praia', 'clima em São Paulo', 'o que é inteligência artificial', 'resolva x² - 5x + 6 = 0', 'quantos dias até o natal',
     'conte uma piada', 'frase motivacional', 'sorteie entre pizza, sushi e hambúrguer', 'gere uma senha', 'timer de 5 minutos', '30 °c em fahrenheit', 'modo escuro'];
 
-  Object.assign(V, { think, SKILLS, EXAMPLES, brainCtx: ctx });
+  const memoryFacts = { get: () => facts.slice(), set: (f) => { facts = f; saveFacts(); } };
+  Object.assign(V, { think, SKILLS, EXAMPLES, brainCtx: ctx, memoryFacts });
 })();
