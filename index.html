@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <meta name="description" content="virgilio.ia: assistente pessoal que organiza tarefas, cria scripts, gera imagens, faz contas e pesquisa, direto no navegador.">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=5.2">
   <script>
     // aplica o tema salvo antes de desenhar a página (evita piscar)
     try { const t = (JSON.parse(localStorage.getItem('virgilio.settings')) || {}).theme; if (t === 'dark' || ((!t || t === 'auto') && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.dataset.theme = 'dark'; } catch (e) {}
@@ -291,19 +291,19 @@
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="js/core.js"></script>
-  <script src="js/mascot.js"></script>
-  <script src="js/math.js"></script>
-  <script src="js/templates-extra.js"></script>
-  <script src="js/templates-programs.js"></script>
-  <script src="js/codegen.js"></script>
-  <script src="js/highlight.js"></script>
-  <script src="js/image.js"></script>
-  <script src="js/knowledge.js"></script>
-  <script src="js/brain.js"></script>
-  <script src="js/extensions.js"></script>
-  <script src="js/games.js"></script>
-  <script src="js/dialogue.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/core.js?v=5.2"></script>
+  <script src="js/mascot.js?v=5.2"></script>
+  <script src="js/math.js?v=5.2"></script>
+  <script src="js/templates-extra.js?v=5.2"></script>
+  <script src="js/templates-programs.js?v=5.2"></script>
+  <script src="js/codegen.js?v=5.2"></script>
+  <script src="js/highlight.js?v=5.2"></script>
+  <script src="js/image.js?v=5.2"></script>
+  <script src="js/knowledge.js?v=5.2"></script>
+  <script src="js/brain.js?v=5.2"></script>
+  <script src="js/extensions.js?v=5.2"></script>
+  <script src="js/games.js?v=5.2"></script>
+  <script src="js/dialogue.js?v=5.2"></script>
+  <script src="js/app.js?v=5.2"></script>
 </body>
 </html>
