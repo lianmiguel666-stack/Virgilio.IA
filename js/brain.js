@@ -85,7 +85,7 @@
         const g = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
         const open = V.tasksApi.open().length;
         V.bard?.set('cheer', 1500);
-        return p(`${pick(['Saudações', g, 'Salve'])}, ${escapeHtml(settings.name)}! ${open ? `Você tem <b>${open}</b> tarefa${open > 1 ? 's' : ''} aberta${open > 1 ? 's' : ''}. ` : ''}${pick(['Que jornada vamos começar hoje?', 'Como posso ajudar?', 'Meu alaúde e eu estamos às ordens.'])}`);
+        return p(`${pick(['Saudações', g, 'Salve'])}${settings.name ? ', ' + escapeHtml(settings.name) : ''}! ${open ? `Você tem <b>${open}</b> tarefa${open > 1 ? 's' : ''} aberta${open > 1 ? 's' : ''}. ` : ''}${pick(['Que jornada vamos começar hoje?', 'Como posso ajudar?', 'Meu alaúde e eu estamos às ordens.'])}`);
       }
     },
     { name: 'tudo-bem', test: (n) => /^(e ai,? )?(tudo bem|td bem|tudo certo|como (voce )?(esta|vai)( voce)?|beleza)\s*\??$/.test(n), run: () => p(pick(['Tudo ótimo por aqui, pronto para ajudar! E você?', 'Funcionando a todo vapor! O que vamos fazer hoje?'])) },
@@ -170,7 +170,7 @@
       name: 'memoria-listar',
       test: (n) => /(o que (voce )?sabe sobre mim|do que (voce )?se lembra|sua memoria|minhas informacoes)/.test(n),
       run: () => {
-        const items = [`Seu nome: <b>${escapeHtml(settings.name)}</b>`];
+        const items = settings.name ? [`Seu nome: <b>${escapeHtml(settings.name)}</b>`] : [];
         if (settings.city) items.push(`Sua cidade: <b>${escapeHtml(settings.city)}</b>`);
         facts.forEach((f) => items.push(escapeHtml(f)));
         return p('Isto é o que eu sei sobre você:') + list(items) + (facts.length ? '' : p('<small>Me conte algo com "lembre que ...".</small>'));
@@ -186,7 +186,7 @@
       test: (n) => /^(qual|quando|onde|quem|como)\s+(e|era|sao|fica)?\s*(o |a |os |as )?(meu|minha|meus|minhas)\s+\S/.test(n),
       run: (n) => {
         const key = n.replace(/^(qual|quando|onde|quem|como)\s+(e|era|sao|fica)?\s*(o |a |os |as )?(meu|minha|meus|minhas)\s+/, '').replace(/[?.!]/g, '').trim();
-        if (/^nome/.test(key)) return p(`Seu nome é <b>${escapeHtml(settings.name)}</b>.`);
+        if (/^nome/.test(key)) return p(settings.name ? `Seu nome é <b>${escapeHtml(settings.name)}</b>.` : 'Você ainda não me disse. Como posso te chamar?');
         if (/^cidade/.test(key) && settings.city) return p(`Você mora em <b>${escapeHtml(settings.city)}</b>.`);
         const words = key.split(/\s+/).filter((w) => w.length > 2);
         const found = facts.filter((f) => words.every((w) => normalize(f).includes(w)));

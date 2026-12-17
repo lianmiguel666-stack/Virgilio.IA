@@ -56,10 +56,17 @@
     const now = new Date();
     const h = now.getHours();
     $('#greeting').textContent = h < 5 ? 'Boa noite' : h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
-    $('#userName').textContent = settings.name;
+    $('#userName').textContent = settings.name ? ', ' + settings.name : '';
     $('#dateLabel').textContent = now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
     $('#todayLabel').textContent = now.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }).replace('.', '');
-    $('#avatarButton').textContent = settings.name.slice(0, 2).toUpperCase();
+    $('#avatarButton').textContent = settings.name ? settings.name.slice(0, 2).toUpperCase() : '?';
+    // deixa tudo com o nome de quem está usando
+    const first = settings.name ? settings.name.split(' ')[0] : '';
+    const sub = $('#heroSubtitle');
+    if (sub) sub.textContent = first ? `${first}, o Virgílio está pronto para conversar, organizar seu dia e criar com você.` : 'Converse com o Virgílio, organize o dia e crie coisas.';
+    const input = $('#chatInput');
+    if (input) input.placeholder = first ? `Fale com o Virgílio, ${first}...` : 'Fale com o virgilio.ia...';
+    document.title = first ? `virgilio.ia · ${first}` : 'virgilio.ia';
   }
 
   function setTheme(theme) {
@@ -515,7 +522,7 @@
       return;
     }
     if (!chatHistory.length) {
-      addMessage('ai', p(`Oi, ${escapeHtml(settings.name)}. Eu sou o <b>virgilio.ia</b> e organizo o ruído com você. O que precisa sair do papel hoje?`) +
+      addMessage('ai', p(`Oi${settings.name ? ', ' + escapeHtml(settings.name) : ''}. Eu sou o <b>virgilio.ia</b> e organizo o ruído com você. O que precisa sair do papel hoje?`) +
         p('<small>Dica: escreva "ajuda" para ver tudo o que eu sei fazer, ou toque no 🎤 para falar comigo.</small>'));
       return;
     }
@@ -559,7 +566,7 @@
     $('#clearChat').addEventListener('click', () => { chatHistory = []; store.set(STORAGE.chat, []); renderChatHistory(); toast('Conversa limpa'); });
     $('#exportChat').addEventListener('click', () => {
       const tmp = document.createElement('div');
-      const lines = chatHistory.map((m) => { tmp.innerHTML = m.html; $$('.bubble-actions', tmp).forEach((x) => x.remove()); return `[${m.time}] ${m.role === 'ai' ? 'virgilio.ia' : settings.name}: ${tmp.innerText.trim()}`; });
+      const lines = chatHistory.map((m) => { tmp.innerHTML = m.html; $$('.bubble-actions', tmp).forEach((x) => x.remove()); return `[${m.time}] ${m.role === 'ai' ? 'virgilio.ia' : (settings.name || 'Você')}: ${tmp.innerText.trim()}`; });
       downloadFile('conversa-virgilio.txt', lines.join('\n\n'));
     });
 

@@ -536,7 +536,17 @@
     // ainda sem nome? continua esperando a resposta e lembra de perguntar
     if (D.askedName && !settings.nameKnown) {
       if (!D.expect) D.expect = askNameExpect;
-      if (skill !== 'xingamento' && !D.nameNudged) { D.nameNudged = true; out += p('<small>Aliás, ainda não sei seu nome. Como você se chama?</small>'); }
+      if (skill !== 'xingamento' && !D.nameNudged) { D.nameNudged = true; out += p('<small>Aliás, como posso te chamar?</small>'); }
+    }
+    // usa o nome da pessoa de vez em quando, para ficar mais pessoal
+    const first = settings.nameKnown && settings.name ? escapeHtml(settings.name.split(' ')[0]) : '';
+    if (first && typeof out === 'string') {
+      out = out.replace(/^<p>Pronto!/, `<p>Pronto, ${first}!`);
+      if (['obrigado', 'tudo-bem'].includes(skill) && Math.random() < 0.5) {
+        out = out.replace(/^<p>(\p{Lu})/u, (m, c) => `<p>${first}, ${c.toLowerCase()}`);
+      } else if (['piada', 'curiosidade', 'frase', 'conselho'].includes(skill) && Math.random() < 0.4) {
+        out = out.replace(/^<p>/, `<p>${pick([`Olha só, ${first}: `, `${first}, escuta essa: `, `Pra você, ${first}: `])}`);
+      }
     }
     D.lastReply = out; D.lastSkill = skill; D.firstReply = false;
     dialog.turns.push({ u: text.slice(0, 200), s: skill, a: plain(out).slice(0, 160), t: Date.now() });
@@ -552,7 +562,8 @@
     if (COMMAND.test(c) && !/^(meu nome|me chamo|eu me chamo|pode me chamar|me chame)/.test(c)) return null;
     let raw = text.trim().replace(/[!?.,;]+$/g, '')
       .replace(/^(oi|ola|olá|e ai|eai|opa|salve)[,!]?\s+/i, '')
-      .replace(/^(meu nome (é|e)|me chamo|eu me chamo|pode me chamar de|me chame de|eu sou (o|a)|sou (o|a)|sou|é|e)\s+/i, '');
+      .replace(/^(meu nome (é|e)|me chamo|eu me chamo|pode me chamar de|me chame de|me chama de|eu sou (o|a)|sou (o|a)|sou|é|e)\s+/i, '');
+    if (/^(oi+|ola|e ai|eai|opa|salve|hey|bom dia|boa tarde|boa noite|tudo bem|beleza|sim|nao|ok|blz|valeu|obrigad\w*|kkk*|haha\w*|nada|ninguem|sei la|tchau|ajuda|teste|qualquer|qualquer um)$/.test(normalize(raw))) return null;
     const parts = raw.split(/\s+/).filter(Boolean);
     if (!parts.length || parts.length > 4 || !/^[\p{L}][\p{L}' -]*$/u.test(raw)) return null;
     const nm = parts.slice(0, 3).map((w) => capitalize(w.toLowerCase())).join(' ');
@@ -565,7 +576,7 @@
   function askName() {
     D.askedName = true; D.expect = askNameExpect;
     V.bard?.set('cheer', 1500);
-    return p(pick(['Saudações, viajante! Eu sou o <b>Virgílio</b>, o bardo do virgilio.ia. 🪶', 'Olá! Eu sou o <b>Virgílio</b>, bardo e assistente. 🪶'])) + p('Antes de tudo: <b>qual é o seu nome?</b>');
+    return p(pick(['Saudações, viajante! Eu sou o <b>Virgílio</b>, o bardo do virgilio.ia. 🪶', 'Olá! Eu sou o <b>Virgílio</b>, bardo e assistente. 🪶'])) + p('<b>Como posso te chamar?</b>');
   }
   const askNameExpect = (n, t) => { const r = captureName(n, t); if (r) D.topic = 'humor'; return r; };
 
