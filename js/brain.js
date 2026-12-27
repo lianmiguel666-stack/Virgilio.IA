@@ -611,6 +611,9 @@
 
   /* ---------- Resposta padrão ---------- */
   async function fallback(n, text) {
+    // servidor de IA ligado? ele responde o que as regras não sabem
+    const ai = await V.ai?.ask(text);
+    if (ai) { ctx.lastSkill = 'ia'; return ai; }
     // Pergunta aberta? tenta a Wikipedia com as palavras principais
     if (/\?$/.test(text.trim()) || /^(como|por que|porque|qual|quais|quando|onde)\b/.test(n)) {
       const kw = V.keywords(text, 3).join(' ');
@@ -630,6 +633,12 @@
     const text = raw.trim();
     const n = normalize(text);
     let offHint = null;
+    // "ia: ..." fala direto com a IA; com um modelo de negócio ligado, toda pergunta vai para ele
+    const direct = /^(ia|virgilio)\s*[:,]\s*\S/.test(n);
+    if (V.ai && (direct || V.ai.business())) {
+      const ai = await V.ai.ask(direct ? text.replace(/^[^:,]*[:,]\s*/, '') : text);
+      if (ai) { ctx.lastSkill = 'ia'; return ai; }
+    }
     for (const skill of SKILLS) {
       if (skill.ext && !V.extensions?.isOn(skill.ext)) { // extensão desligada
         try { if (!offHint && skill.test(n, text)) offHint = skill.ext; } catch { /* ignore */ }

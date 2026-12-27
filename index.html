@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <meta name="description" content="virgilio.ia: assistente pessoal que organiza tarefas, cria scripts, gera imagens, faz contas e pesquisa, direto no navegador.">
-  <link rel="stylesheet" href="css/style.css?v=5.4">
+  <link rel="stylesheet" href="css/style.css?v=6.0">
   <script>
     // aplica o tema salvo antes de desenhar a página (evita piscar)
     try { const t = (JSON.parse(localStorage.getItem('virgilio.settings')) || {}).theme; if (t === 'dark' || ((!t || t === 'auto') && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.dataset.theme = 'dark'; } catch (e) {}
@@ -43,7 +43,7 @@
         <a class="telegram-link" id="telegramLink" href="https://t.me/share/url" target="_blank" rel="noopener" aria-label="Compartilhar no Telegram">Telegram</a>
         <button class="icon-button ext-button" id="extButton" type="button" title="Extensões">🧩<span class="ext-badge" id="extCount">0</span></button>
         <button class="icon-button" id="themeButton" type="button" title="Modo escuro">🌙</button>
-        <button class="avatar" id="avatarButton" type="button" title="O que o virgilio.ia sabe sobre você">LI</button>
+        <button class="avatar" id="avatarButton" type="button" title="O que o virgilio.ia sabe sobre você">?</button>
       </div>
     </header>
 
@@ -70,8 +70,8 @@
       <section class="update-banner" aria-label="Atualização do virgilio.ia">
         <div>
           <span class="section-kicker">Atualização</span>
-          <strong>Versão 4.0</strong>
-          <p>Virgílio agora fala de GTA 6, cria programas em JavaScript, Python e PHP, e o código vem colorido.</p>
+          <strong>Versão 6.0</strong>
+          <p>O Virgílio agora pode usar IA de verdade e atender por um negócio.</p>
         </div>
         <button class="ghost-button" id="updateButton" type="button">Ver novidades</button>
       </section>
@@ -260,7 +260,7 @@
             <input id="chatInput" type="text" placeholder="Fale com o virgilio.ia..." autocomplete="off" aria-label="Mensagem">
             <button type="submit" title="Enviar">↑</button>
           </form>
-          <p class="disclaimer">Funciona no seu navegador. Só pesquisa, clima, tradutor e moedas usam a internet.</p>
+          <p class="disclaimer">Funciona no seu navegador. Pesquisa, clima, tradutor, moedas e IA usam a internet.</p>
         </aside>
       </div>
     </main>
@@ -288,25 +288,33 @@
       <h2>Extensões</h2>
       <p class="ext-sub">Ligue só o que você usa. A escolha fica salva neste navegador.</p>
       <div class="ext-grid" id="extGrid"></div>
+      <div class="tool-box server-box">
+        <label for="serverUrl">Servidor de IA (opcional)</label>
+        <div class="tool-input-row"><input id="serverUrl" type="url" placeholder="http://localhost:8000" autocomplete="off"><button class="small-button" id="serverConnect" type="button">Ligar</button></div>
+        <label for="serverModel">Modelo</label>
+        <select id="serverModel"><option value="">Pessoal (converso sobre tudo)</option></select>
+        <small id="serverStatus" role="status">Desligado. O Virgílio usa só as respostas prontas.</small>
+      </div>
     </form>
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="js/core.js?v=5.4"></script>
-  <script src="js/mascot.js?v=5.4"></script>
-  <script src="js/math.js?v=5.4"></script>
-  <script src="js/templates-extra.js?v=5.4"></script>
-  <script src="js/templates-programs.js?v=5.4"></script>
-  <script src="js/codegen.js?v=5.4"></script>
-  <script src="js/highlight.js?v=5.4"></script>
-  <script src="js/image.js?v=5.4"></script>
-  <script src="js/knowledge.js?v=5.4"></script>
-  <script src="js/brain.js?v=5.4"></script>
-  <script src="js/extensions.js?v=5.4"></script>
-  <script src="js/games.js?v=5.4"></script>
-  <script src="js/dialogue.js?v=5.4"></script>
-  <script src="js/planner.js?v=5.4"></script>
-  <script src="js/business.js?v=5.4"></script>
-  <script src="js/app.js?v=5.4"></script>
+  <script src="js/core.js?v=6.0"></script>
+  <script src="js/mascot.js?v=6.0"></script>
+  <script src="js/math.js?v=6.0"></script>
+  <script src="js/templates-extra.js?v=6.0"></script>
+  <script src="js/templates-programs.js?v=6.0"></script>
+  <script src="js/codegen.js?v=6.0"></script>
+  <script src="js/highlight.js?v=6.0"></script>
+  <script src="js/image.js?v=6.0"></script>
+  <script src="js/knowledge.js?v=6.0"></script>
+  <script src="js/ai.js?v=6.0"></script>
+  <script src="js/brain.js?v=6.0"></script>
+  <script src="js/extensions.js?v=6.0"></script>
+  <script src="js/games.js?v=6.0"></script>
+  <script src="js/dialogue.js?v=6.0"></script>
+  <script src="js/planner.js?v=6.0"></script>
+  <script src="js/business.js?v=6.0"></script>
+  <script src="js/app.js?v=6.0"></script>
 </body>
 </html>

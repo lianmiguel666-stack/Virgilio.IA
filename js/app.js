@@ -89,15 +89,12 @@
     $('#telegramLink').href = share.toString();
 
     $('#updateButton').addEventListener('click', () => {
-      addMessage('ai', p('<b>Novidades da versão 2.0</b>') + list([
-        'Lembretes e timers com notificação ("me lembre em 10 minutos de...")',
-        'Pesquisa na Wikipedia ("o que é...", "quem foi...") e previsão do tempo',
-        'Equações de 1º e 2º grau, tabuada, datas e muitas conversões novas',
-        'Novos scripts: jogo da velha, cronômetro, quiz, landing page, modo escuro e API',
-        'Memória: ele lembra do seu nome e do que você contar',
-        'Fale com ele pelo 🎤 e ouça as respostas em voz alta',
-        'Modo escuro, piadas, curiosidades, sorteios, senhas e ferramentas de texto'
-      ]) + p('Escreva <b>ajuda</b> para ver exemplos de tudo.'));
+      addMessage('ai', p('<b>Novidades da versão 6.0</b>') + list([
+        'IA de verdade: ligue o servidor da pasta <b>servidor/</b> e eu respondo o que as regras não sabem',
+        'Modelos de negócio: atendo por uma loja, um estúdio ou uma central de TI usando só os documentos dela',
+        'Botão de atendimento para colocar em qualquer site (pasta <b>widget/</b>)',
+        'Sem servidor, tudo continua funcionando como antes'
+      ]) + p('Para ligar, toque em 🧩. Escreva <b>ajuda</b> para ver exemplos de tudo.'));
       $('#chatWindow').scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
     $('#avatarButton').addEventListener('click', () => sendToChat('o que você sabe sobre mim'));
@@ -263,7 +260,7 @@
     $('#focusTimer').textContent = m + ':' + s;
     $('#focusLabel').textContent = focus.timer ? 'Pausar' : focus.left < focus.total ? 'Continuar' : 'Iniciar';
     $('#focusButton').classList.toggle('running', !!focus.timer);
-    document.title = focus.timer ? `${m}:${s} · foco | virgilio.ia` : 'virgilio.ia | Assistente de tarefas';
+    document.title = focus.timer ? `${m}:${s} · foco | virgilio.ia` : settings.name ? `virgilio.ia · ${settings.name.split(' ')[0]}` : 'virgilio.ia';
   }
   function startFocus() {
     if (focus.timer) return;
@@ -485,7 +482,7 @@
         if (e.results[e.results.length - 1].isFinal) sendToChat(t);
       };
       rec.onerror = (e) => { if (e.error === 'not-allowed') toast('Permita o uso do microfone'); };
-      rec.onend = () => { rec = null; mic.classList.remove('listening'); $('#chatInput').placeholder = 'Fale com o virgilio.ia...'; };
+      rec.onend = () => { rec = null; mic.classList.remove('listening'); refreshHeader(); };
       rec.start();
     });
   }
@@ -567,7 +564,7 @@
 
     $('#chatForm').addEventListener('submit', (e) => { e.preventDefault(); sendToChat(input.value); });
     $$('.suggestion').forEach((b) => b.addEventListener('click', () => sendToChat(b.dataset.prompt)));
-    $('#clearChat').addEventListener('click', () => { chatHistory = []; store.set(STORAGE.chat, []); renderChatHistory(); toast('Conversa limpa'); });
+    $('#clearChat').addEventListener('click', () => { chatHistory = []; store.set(STORAGE.chat, []); V.ai?.forget(); renderChatHistory(); toast('Conversa limpa'); });
     $('#exportChat').addEventListener('click', () => {
       const tmp = document.createElement('div');
       const lines = chatHistory.map((m) => { tmp.innerHTML = m.html; $$('.bubble-actions', tmp).forEach((x) => x.remove()); return `[${m.time}] ${m.role === 'ai' ? 'virgilio.ia' : (settings.name || 'Você')}: ${tmp.innerText.trim()}`; });
@@ -671,6 +668,7 @@
     initChat();
     initBard();
     V.extensions?.init();
+    V.ai?.init();
     $('#focusButton').addEventListener('click', () => (focus.timer ? stopFocus() : startFocus()));
     renderFocus();
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => settings.theme === 'auto' && setTheme('auto'));

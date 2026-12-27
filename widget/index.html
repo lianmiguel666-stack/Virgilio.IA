@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teste do Virgílio em um site</title>
+  <style>body{font:18px/1.6 system-ui,sans-serif;max-width:640px;margin:48px auto;padding:0 20px;color:#1b1e25}select{font-size:16px;padding:10px}</style>
+</head>
+<body>
+  <h1>Virgílio no site do cliente</h1>
+  <p>Escolha um modelo e toque em "Tirar dúvida" no canto da tela.</p>
+  <label>Modelo <select id="m"></select></label>
+  <script>
+    const atual = new URLSearchParams(location.search).get('modelo') || 'santa-co';
+    fetch('/api/modelos').then((r) => r.json()).then((l) => l.forEach((m) => document.getElementById('m').add(new Option(m.nome, m.id, false, m.id === atual))));
+    document.getElementById('m').onchange = (e) => { location.search = '?modelo=' + encodeURIComponent(e.target.value); };
+    const s = document.createElement('script');
+    s.src = '/widget/virgilio-widget.js'; s.dataset.modelo = atual; s.dataset.cor = '#4f5b3a';
+    document.body.append(s);
+  </script>
+</body>
+</html>

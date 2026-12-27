@@ -1,6 +1,6 @@
 # virgilio.ia ✦
 
-Assistente pessoal que roda direto no navegador, feito em **HTML, CSS e JavaScript puro** (sem servidor, sem instalação).
+Assistente pessoal que roda direto no navegador, feito em **HTML, CSS e JavaScript puro**. Com o servidor opcional em **Python (FastAPI)**, ele ganha IA de verdade e atende por um negócio usando os documentos dele.
 
 Quem responde é **Virgílio, o bardo**: um mascote em pixel art que fica parado, fala, pensa e toca alaúde de verdade (com som). Clique nele para ouvir uma canção.
 
@@ -29,6 +29,47 @@ Quem responde é **Virgílio, o bardo**: um mascote em pixel art que fica parado
 | ⚙️ Ajustes | `modo escuro`, `ative a voz`, botão 🎤 para falar com ele |
 
 Também tem: painel de tarefas com filtros e exportação, modo foco (Pomodoro), calculadora segura (sem `eval`), conversor de unidades, gerador de código e gerador de imagens no "Laboratório".
+
+## IA e modelos de negócio (v6)
+
+```
+site ou widget  →  servidor (FastAPI)  →  busca nos documentos do modelo  →  IA generativa
+                                       ↘  sem chave ou sem internet: mostra o trecho encontrado
+```
+
+| Modelo | Para quem |
+| --- | --- |
+| `santa-co` | Santa & Co, gerado a partir do catálogo real do site |
+| `estudio-tattoo`, `loja`, `suporte-ti` | exemplos: troque o que está marcado com `TROCAR` |
+
+**Rodar:**
+
+```bash
+pip install -r servidor/requirements.txt
+cp servidor/.env.example servidor/.env      # a chave é opcional
+python -m uvicorn servidor.app.main:app --env-file servidor/.env
+```
+
+Ou `docker compose up --build`. Depois abra:
+
+- <http://localhost:8000>: o Virgílio completo. Escolha o modelo no botão 🧩.
+- <http://localhost:8000/widget/>: teste do botão de atendimento.
+
+**Colocar no site de um cliente:**
+
+```html
+<script src="https://SEU-SERVIDOR/widget/virgilio-widget.js" data-modelo="santa-co" data-cor="#4f5b3a" defer></script>
+```
+
+Adicione o endereço do site em `VIRGILIO_ORIGENS`.
+
+**Criar um modelo:** copie um arquivo de `servidor/modelos/`. Cada título `##` vira um trecho que o Virgílio consulta.
+
+**Atualizar a Santa & Co:** `node servidor/ferramentas/importar_santa.mjs ../Santa-e-co-` e reinicie o servidor.
+
+**Cuidados já incluídos:** a chave fica só no servidor; há limite de mensagens por minuto e por dia; só sites liberados acessam; a IA é instruída a não inventar preço nem prazo. O limite é contado na memória de um processo.
+
+**Testes:** `pip install -r servidor/requirements-dev.txt` e `python -m pytest servidor`.
 
 ## Memória e conversa (v5)
 
@@ -117,6 +158,9 @@ js/dialogue.js        memória do perfil, diálogo, humor e respostas a xingamen
 js/planner.js         planejamento do dia por períodos e horários livres
 js/business.js        mentor de empreendedores: marketing, aulas e calculadoras
 js/app.js             interface: tarefas, lembretes, voz, chat
+js/ai.js              ligação com o servidor de IA
+servidor/             API em FastAPI, modelos de negócio e testes
+widget/               botão de atendimento para outros sites
 assets/icon.svg       ícone
 ```
 
