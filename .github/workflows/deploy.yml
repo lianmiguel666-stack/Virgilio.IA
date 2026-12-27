@@ -1,0 +1,80 @@
+name: Deploy
+# Só roda pelo botão "Run workflow". Os testes de cada envio ficam no testes.yml.
+on:
+  workflow_dispatch:
+    inputs:
+      colocar_no_ar:
+        description: Colocar no servidor depois de publicar
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.ref }}
+
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install -r servidor/requirements-dev.txt
+      - run: python -m pytest servidor
+      - run: shellcheck deploy/servidor/deploy.sh deploy/testes/testar_deploy.sh
+      - run: deploy/testes/testar_deploy.sh
+      - name: Subir de verdade e conferir a saúde
+        working-directory: deploy/servidor
+        env:
+          VIRGILIO_TAG: teste
+        run: |
+          docker build -f ../../servidor/Dockerfile -t ghcr.io/lianmiguel666-stack/virgilio:teste ../..
+          cp virgilio.env.exemplo virgilio.env
+          docker compose up --detach --wait --wait-timeout 120
+          curl --fail --silent --show-error --insecure --retry 5 --retry-all-errors https://localhost/api/saude
+          docker compose down --volumes
+
+  publicar:
+    needs: testar
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Montar e publicar a imagem
+        env:
+          IMAGEM: ghcr.io/lianmiguel666-stack/virgilio:${{ github.sha }}
+        run: |
+          docker build -f servidor/Dockerfile -t "$IMAGEM" --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" .
+          docker push "$IMAGEM"
+
+  colocar-no-ar:
+    needs: publicar
+    if: inputs.colocar_no_ar
+    runs-on: ubuntu-latest
+    environment: producao
+    concurrency: producao
+    env:
+      SERVIDOR: ${{ secrets.SERVIDOR_USUARIO }}@${{ secrets.SERVIDOR_ENDERECO }}
+      VERSAO: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar o SSH
+        env:
+          CHAVE: ${{ secrets.SERVIDOR_CHAVE_SSH }}
+          CONHECIDOS: ${{ secrets.SERVIDOR_KNOWN_HOSTS }}
+        run: |
+          if [ -z "$CHAVE" ] || [ -z "$CONHECIDOS" ]; then echo "::error::Faltam os segredos do servidor. Veja deploy/README.md."; exit 1; fi
+          install -m 700 -d ~/.ssh
+          (umask 077; printf '%s\n' "$CHAVE" > ~/.ssh/id_ed25519; printf '%s\n' "$CONHECIDOS" > ~/.ssh/known_hosts)
+      - run: ssh "$SERVIDOR" mkdir -p virgilio
+      - run: scp deploy/servidor/compose.yml deploy/servidor/Caddyfile deploy/servidor/deploy.sh "$SERVIDOR:virgilio/"
+      - run: ssh "$SERVIDOR" "virgilio/deploy.sh $VERSAO"

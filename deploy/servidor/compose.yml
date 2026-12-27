@@ -1,0 +1,39 @@
+# Roda no servidor. Quem escolhe a versão é o deploy.sh.
+services:
+  virgilio:
+    image: ghcr.io/lianmiguel666-stack/virgilio:${VIRGILIO_TAG:?use ./deploy.sh VERSAO}
+    env_file: virgilio.env
+    environment:
+      # o Caddy fala com o Virgílio por esta rede; assim cada visitante tem o próprio limite
+      FORWARDED_ALLOW_IPS: 172.30.80.0/24
+    restart: unless-stopped
+    read_only: true
+    tmpfs: /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/saude', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 5s
+    networks: [rede]
+
+  caddy:
+    image: caddy:2-alpine
+    ports: ["80:80", "443:443"]
+    environment:
+      VIRGILIO_DOMINIO: ${VIRGILIO_DOMINIO:-localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificados:/data
+    restart: unless-stopped
+    networks: [rede]
+
+networks:
+  rede:
+    ipam:
+      config: [{ subnet: 172.30.80.0/24 }]
+
+volumes:
+  certificados:

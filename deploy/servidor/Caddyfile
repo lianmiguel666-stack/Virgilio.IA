@@ -1,0 +1,5 @@
+# HTTPS automático para o domínio que está no arquivo .env
+{$VIRGILIO_DOMINIO} {
+	encode gzip
+	reverse_proxy virgilio:8000
+}
