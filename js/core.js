@@ -11,7 +11,13 @@ window.V = window.V || {};
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
   const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const normalize = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
-  const fmt = (n, digits = 6) => Number.isFinite(n) ? n.toLocaleString('pt-BR', { maximumFractionDigits: digits }) : '—';
+  function fmt(n, digits = 6) {
+    if (!Number.isFinite(n)) return '—';
+    const size = Math.abs(n);
+    if (size >= 1e15) { const [m, e] = n.toExponential(4).split('e+'); return `${Number(m).toLocaleString('pt-BR', { maximumFractionDigits: 4 })} × 10^${e}`; }
+    if (size && size < 0.5 / 10 ** digits) return n.toLocaleString('pt-BR', { maximumSignificantDigits: 4 }); // 1 mm em km não é 0
+    return n.toLocaleString('pt-BR', { maximumFractionDigits: digits });
+  }
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const timeNow = () => new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
@@ -36,7 +42,8 @@ window.V = window.V || {};
       try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; } catch { return fallback; }
     },
     set(key, value) {
-      try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* armazenamento indisponível */ }
+      // false = o navegador recusou (memória cheia ou bloqueada)
+      try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; }
     }
   };
 
@@ -94,12 +101,12 @@ window.V = window.V || {};
   }
 
   // Lê números escritos em português ("cinco", "dez") ou com vírgula
-  const NUMBER_WORDS = { um: 1, uma: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, quinze: 15, vinte: 20, trinta: 30, quarenta: 40, cinquenta: 50, meia: 0.5 };
+  const NUMBER_WORDS = { um: 1, uma: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, onze: 11, doze: 12, quinze: 15, vinte: 20, trinta: 30, quarenta: 40, cinquenta: 50, meia: 0.5 };
   function parseNum(s) {
     if (s == null) return NaN;
     const n = normalize(String(s));
     if (n in NUMBER_WORDS) return NUMBER_WORDS[n];
-    return parseFloat(n.replace(/\.(?=\d{3}\b)/g, '').replace(',', '.'));
+    return parseFloat((/^-?0\./.test(n) ? n : n.replace(/\.(?=\d{3}\b)/g, '')).replace(',', '.'));
   }
 
   Object.assign(V, {

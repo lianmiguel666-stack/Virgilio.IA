@@ -83,12 +83,13 @@
       if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : '');
       el.remove();
       const nova = falar(d.resposta || 'Ainda não sei responder isso.');
-      conversa.push({ role: 'assistant', content: (d.resposta || '-').slice(0, 4000) });
+      conversa.push({ role: 'assistant', content: (d.resposta || '-').slice(0, 4000).replace(/[\uD800-\uDBFF]$/, '') });
       if (d.whatsapp) {
         const a = Object.assign(document.createElement('a'), { href: 'https://wa.me/' + d.whatsapp, target: '_blank', rel: 'noopener', textContent: 'Falar no WhatsApp' });
         nova.append('\n\n', a);
-        falas.scrollTop = falas.scrollHeight;
       }
+      // resposta longa: mostra o começo, não o fim
+      falas.scrollTop += nova.getBoundingClientRect().top - falas.getBoundingClientRect().top - 12;
     } catch (erro) {
       conversa.pop();
       el.textContent = (erro.name === 'Error' && erro.message) || 'Não consegui responder agora. Tente de novo.';

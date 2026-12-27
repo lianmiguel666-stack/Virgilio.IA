@@ -34,6 +34,7 @@
     function parseNumber(tok) {
       let t = tok;
       if (t.includes(',') && t.includes('.')) t = t.replace(/\./g, '').replace(',', '.');
+      else if (/^[1-9]\d{0,2}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, ''); // 1.000 = mil
       else t = t.replace(',', '.');
       const n = Number(t);
       if (!Number.isFinite(n)) throw new Error('Número inválido');
@@ -72,12 +73,25 @@
       }
       return v;
     }
-    function expr() { let v = term(); while (peek() === '+' || peek() === '-') { const op = next(); const r = term(); v = op === '+' ? v + r : v - r; } return v; }
+    // "200 - 10%" desconta 10% de 200, como nas calculadoras
+    const onlyPercent = () => /^\d/.test(toks[pos] || '') && toks[pos + 1] === '%' && [undefined, '+', '-', ')'].includes(toks[pos + 2]);
+    function expr() {
+      let isPct = onlyPercent();
+      let v = term();
+      while (peek() === '+' || peek() === '-') {
+        const op = next(); const ofLeft = onlyPercent() && !isPct;
+        const r = ofLeft ? v * term() : term();
+        v = op === '+' ? v + r : v - r;
+        if (!ofLeft) isPct = false;
+      }
+      return v;
+    }
 
     const result = expr();
     if (pos < toks.length) throw new Error('Sobrou algo na expressão');
     if (!Number.isFinite(result)) throw new Error('Resultado indefinido');
-    return Math.round(result * 1e10) / 1e10;
+    if (Math.abs(result) < 1e-12) return 0; // sobra de arredondamento, como cos(90)
+    return Number(result.toPrecision(13));
   }
 
   const deg = (f) => (x) => f(x * Math.PI / 180); // trigonometria em graus (mais comum na escola)
@@ -142,7 +156,7 @@
     km: 'km', quilometro: 'km', quilometros: 'km', polegada: 'pol', polegadas: 'pol', pol: 'pol', pe: 'pe', pes: 'pe', milha: 'mi', milhas: 'mi',
     mg: 'mg', miligrama: 'mg', miligramas: 'mg', g: 'g', grama: 'g', gramas: 'g', kg: 'kg', quilo: 'kg', quilos: 'kg', kilo: 'kg', kilos: 'kg',
     quilograma: 'kg', quilogramas: 'kg', tonelada: 't', toneladas: 't', libra: 'lb', libras: 'lb', lb: 'lb',
-    ml: 'ml', mililitro: 'ml', mililitros: 'ml', l: 'l', litro: 'l', litros: 'l', m3: 'm3',
+    ml: 'ml', mililitro: 'ml', mililitros: 'ml', l: 'l', litro: 'l', litros: 'l', m3: 'm3', 'm³': 'm3',
     s: 's', seg: 's', segundo: 's', segundos: 's', min: 'min', minuto: 'min', minutos: 'min', h: 'h', hora: 'h', horas: 'h',
     dia: 'dia', dias: 'dia', semana: 'sem', semanas: 'sem',
     b: 'b', byte: 'b', bytes: 'b', kb: 'kb', mb: 'mb', gb: 'gb', tb: 'tb', mega: 'mb', megas: 'mb', giga: 'gb', gigas: 'gb',

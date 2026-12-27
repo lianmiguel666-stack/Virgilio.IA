@@ -35,6 +35,11 @@ def perguntar(c, texto, modelo="santa-co", antes=()):
     ("quero marcar uma tatuagem", "Agendamento de tattoo e piercing"),
     ("tem algum desconto?", "Promoção"),
     ("quem são os tatuadores?", "Equipe"),
+    ("quais joias vocês têm?", "Lista de joias e preços"),
+    ("qual a mais barata?", "Lista de joias e preços"),
+    ("minha joia quebrou", "Defeito de fabricação"),
+    ("quero meu dinheiro de volta", "Devolução e arrependimento"),
+    ("quero trocar uma joia", "Troca"),
 ])
 def test_busca_acha_o_trecho_certo(pergunta, titulo):
     assert perguntar(navegador(), pergunta).json()["fontes"] == [titulo]
@@ -75,8 +80,10 @@ def test_entradas_invalidas():
 def test_limites():
     c = navegador(limite_minuto=2)
     assert [perguntar(c, "troca").status_code for _ in range(3)] == [200, 200, 429]
-    c = navegador(limite_dia=1)
-    assert [perguntar(c, "troca").status_code for _ in range(2)] == [200, 429]
+    # acabou o limite da IA: os documentos continuam respondendo
+    c = navegador(IaFalsa(), limite_dia=1)
+    assert [perguntar(c, "troca").json()["modo"] for _ in range(2)] == ["ia", "documentos"]
+    assert perguntar(c, "troca", modelo="").status_code == 429
 
 
 def test_so_sites_permitidos():
@@ -101,3 +108,46 @@ def test_modelos_validos(tmp_path):
     ruim.write_text("sem cabeçalho", encoding="utf-8")
     with pytest.raises(ValueError):
         ler_modelo(ruim)
+    (tmp_path / "bom.md").write_text("\ufeff--- \nnome: Boa\n---\n##Preço\nR$ 10", encoding="utf-8")
+    assert list(carregar(tmp_path)) == ["bom"]  # o arquivo ruim não derruba o servidor
+
+
+@pytest.mark.parametrize("frase,crise", [
+    ("não aguento mais, quero morrer", True), ("vou me matar", True), ("tenho pensamentos suicidas", True),
+    ("quero morrer de rir", False), ("minha mãe vai me matar", False), ("quero trocar uma joia", False),
+])
+def test_pedido_de_socorro_vem_antes_da_ia(frase, crise):
+    ia = IaFalsa()
+    r = perguntar(navegador(ia), frase).json()
+    assert ("188" in r["resposta"]) == crise and bool(ia.pedidos) != crise
+
+
+def test_conversa_curta_sem_chave():
+    c = navegador()
+    assert "Virgílio" in perguntar(c, "oi").json()["resposta"]
+    assert "Por nada" in perguntar(c, "obrigado").json()["resposta"]
+    assert "WhatsApp" in perguntar(c, "quero falar com um atendente").json()["resposta"]
+
+
+def test_resposta_recusada_ou_cortada():
+    class Ia(IaFalsa):
+        async def create(self, **pedido):
+            r = await super().create(**pedido)
+            r.stop_reason = self.motivo
+            return r
+    ia = Ia("Primeira frase. Segunda fra")
+    ia.motivo = "refusal"
+    assert perguntar(navegador(ia), "troca").json()["modo"] == "documentos"
+    ia.motivo = "max_tokens"
+    assert perguntar(navegador(ia), "troca").json()["resposta"] == "Primeira frase. (…)"
+
+
+def test_emoji_cortado_nao_derruba():
+    r = navegador().post("/api/conversa", content=b'{"mensagens":[{"role":"user","content":"a\\ud83d"}]}',
+                         headers={"Content-Type": "application/json"})
+    assert r.status_code == 422
+
+
+def test_limite_invalido_usa_o_padrao(monkeypatch):
+    monkeypatch.setenv("VIRGILIO_LIMITE_DIA", "abc")
+    assert Config.do_ambiente().limite_dia == 500

@@ -29,7 +29,7 @@
   const hhmm = (m) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
   const dur = (m) => { const h = Math.floor(m / 60), r = m % 60; return h ? `${h}h${r ? String(r).padStart(2, '0') : ''}` : `${r} min`; };
   const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
-  const periodsIn = (c) => ORDER.filter((k) => new RegExp(k === 'manha' ? 'manha|cedo' : k).test(c));
+  const periodsIn = (c) => ORDER.filter((k) => new RegExp(k === 'manha' ? '\\b(manhas?|manhazinha|cedo)\\b' : `\\b${k}s?\\b`).test(c));
   const periodOf = (m) => m < 12 * 60 + 30 ? 'manha' : m < 18 * 60 + 30 ? 'tarde' : 'noite';
   const parseHour = (h, mm) => { let v = +h; if (v === 24) v = 0; return v * 60 + (+mm || 0); };
   const first = () => settings.nameKnown && settings.name ? escapeHtml(settings.name.split(' ')[0]) : '';
@@ -227,7 +227,7 @@
       run: () => {
         const { leftover } = buildPlan(false);
         if (!leftover.length) return p('Não sobrou nada para amanhã. Está tudo no plano de hoje! 💪');
-        leftover.forEach((t) => V.tasksApi.setToday(t.id, false));
+        leftover.forEach((t) => V.tasksApi.setTomorrow(t.id));
         return p(`Passei para amanhã: ${leftover.map((t) => '<b>' + escapeHtml(t.title) + '</b>').join(', ')}. 📅`);
       }
     }

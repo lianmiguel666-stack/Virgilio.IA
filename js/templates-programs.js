@@ -287,7 +287,7 @@ async function lerNota(i) {
 
 async function main() {
   const nome = (await perguntar('Nome do aluno: ')).trim() || 'Aluno';
-  const quantidade = Number(await perguntar('Quantas notas? ')) || 4;
+  const quantidade = Math.max(1, Math.floor(Number(await perguntar('Quantas notas? '))) || 4);
   const notas = [];
   for (let i = 1; i <= quantidade; i++) notas.push(await lerNota(i));
 
@@ -344,7 +344,7 @@ function lerNota(int $i): float
 }
 
 $nome = perguntar('Nome do aluno: ') ?: 'Aluno';
-$quantidade = (int) perguntar('Quantas notas? ') ?: 4;
+$quantidade = max(1, (int) perguntar('Quantas notas? ') ?: 4);
 $notas = [];
 for ($i = 1; $i <= $quantidade; $i++) {
     $notas[] = lerNota($i);

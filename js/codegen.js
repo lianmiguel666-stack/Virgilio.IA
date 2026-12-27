@@ -378,7 +378,7 @@ ${js}
 ${header}
 // Rode com: php -S localhost:8000  e abra http://localhost:8000/
 
-$titulo = '${String(title).replace(/'/g, "\\'")}';
+$titulo = '${String(title).replace(/[\\']/g, '\\$&')}';
 ${logic}
 ?>
 <!doctype html>
@@ -400,7 +400,7 @@ ${css}
   const RUN = {
     js: (f, tpl) => tpl && tpl.program ? `node ${f}` : null,
     py: (f) => `python ${f}`,
-    php: (f, tpl) => tpl && tpl.program && !tpl.phpWeb ? `php ${f}` : `php -S localhost:8000  (e abra http://localhost:8000/${f})`
+    php: (f, tpl) => tpl && tpl.phpWeb ? `php -S localhost:8000 ${f}  (e abra http://localhost:8000/api/tarefas)` : tpl && tpl.program ? `php ${f}` : `php -S localhost:8000  (e abra http://localhost:8000/${f})`
   };
 
   function generateCode(lang, template = 'base', name = 'meu-projeto') {
@@ -423,22 +423,25 @@ ${css}
 
     if (lang === 'html') content = buildHtmlPage(title, tpl);
     else if (lang === 'css') content = `/* ${file} — ${TEMPLATE_NAME[template]} (gerado pelo virgilio.ia) */\n${BASE_CSS}${tpl.css ? '\n\n' + tpl.css : ''}`;
-    else if (lang === 'php') content = buildPhpPage(title, tpl, PHP_PAGES[template], header('//'));
+    else if (lang === 'php') content = buildPhpPage((name || 'meu-projeto').trim().slice(0, 60), tpl, PHP_PAGES[template], header('//'));
     else if (lang === 'py') {
       if (!tpl.py) return generateCode('html', template, name); // modelo só existe para web
-      content = `${header('#')}\n\n${tpl.py.replace(/__TITLE__/g, name || 'meu-projeto')}`;
+      content = `${header('#')}\n\n${tpl.py.replace(/__TITLE__/g, () => (name || 'meu-projeto').replace(/[\\"']/g, '\\$&'))}`;
     }
     else content = `${header('//')}\n// Use junto com o HTML do mesmo modelo.\n\n${tpl.js}`;
     const filename = (lang === 'css' ? 'style' : lang === 'js' ? 'script' : lang === 'php' ? 'index' : file) + '.' + EXT[lang];
     return { lang, template, content, filename, run: RUN[lang] ? RUN[lang](filename, tpl) : null, explain: tpl.explain };
   }
 
+  const PREVIEW_STORAGE = `<script>try { localStorage.length; } catch { const m = {}; Object.defineProperty(window, 'localStorage', { value: { getItem: (k) => m[k] ?? null, setItem: (k, v) => { m[k] = String(v); }, removeItem: (k) => { delete m[k]; }, clear: () => { for (const k in m) delete m[k]; } } }); }<\/script>`;
   function previewCode(lang, content, template = 'base') {
     if (lang === 'py' || lang === 'php' || (TEMPLATES[template] || {}).program) { toast('Esse código roda no computador: baixe o arquivo e siga o "Como rodar".'); return; }
     const tpl = TEMPLATES[template] || TEMPLATES.base;
     let html = content;
     if (lang === 'css') html = buildHtmlPage('Prévia', { ...tpl, css: '' }).replace(BASE_CSS.replace(/^/gm, '    '), content.replace(/^/gm, '    '));
     if (lang === 'js') html = buildHtmlPage('Prévia', { ...tpl, js: content });
+    // com o site aberto do disco, a prévia não tem localStorage: usa um de mentira
+    html = html.replace('<head>', () => '<head>' + PREVIEW_STORAGE);
     const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
     const win = window.open(url, '_blank');
     if (!win) toast('Libere pop-ups para ver a prévia');

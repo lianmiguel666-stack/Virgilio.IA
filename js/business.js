@@ -92,19 +92,46 @@
     return html + doc(md, 'plano-de-marketing.md') + p('Quer mais? Peça "ideias de post", "bio para instagram", "pitch", "análise FOFA" ou "calcular preço".');
   }
 
+  // Durante a entrevista: "cancelar" encerra e um pedido novo é atendido (null = segue para o cérebro)
+  const QUIT = /^(cancela\w*|cancele|sair|pare|para|parar|chega|desisto|esquece|deixa( pra la)?|nao quero( mais)?)$/;
+  const REQUEST = /^(cri[ea]r?|ger[ea]r?|faca|adicion\w*|(me )?(lembr|avis)\w*|quantos?|quais|qual|o que|que (horas|dia)|quem (e|foi)|como|onde|quando|por que|resolva|toque|conte|abra|mostre|traduz\w*|ajuda|modo|ative|desativ\w*|ligar|desligar|timer|clima|iniciar|organize|minhas (tarefas|notas)|apague|preciso|tenho que|jogue|sorteie|nota)\b/;
+  function interview(answer) {
+    return (n, t) => {
+      const c = normalize(clean(t));
+      if (QUIT.test(c)) return p('Beleza, parei por aqui. Quando quiser continuar, diga "monte um plano de marketing".');
+      if (REQUEST.test(c) || /\?\s*$/.test(t) || /^[\d\s.,]+[-+*/x][\d\s.,+*/x-]+$/.test(c)) return null;
+      return answer(n, t);
+    };
+  }
+  const HUNDREDS = { cem: 100, duzentos: 200, trezentos: 300, quatrocentos: 400, quinhentos: 500, seiscentos: 600, setecentos: 700, oitocentos: 800, novecentos: 900 };
+  // "R$ 1.500,00", "2 mil", "quinhentos" -> número; null se não achar
+  function parseMoney(n) {
+    const m = n.match(/\d[\d.,]*/);
+    const word = n.split(/[^a-z]+/).find((w) => w in HUNDREDS);
+    const base = m ? num(m[0]) : word ? HUNDREDS[word] : null;
+    if (/\bmil\b/.test(n)) return (base ?? (V.parseNum((n.match(/([a-z]+)\s+mil\b/) || [])[1]) || 1)) * 1000;
+    if (base != null) return base;
+    return /\b(zero|nada|nenhum|sem (verba|dinheiro))\b/.test(n) ? 0 : null;
+  }
+
   // entrevista rápida: negócio → público → orçamento
   function askNext() {
     const c = ctx();
     if (!biz.what) {
-      c.expect = (n, t) => { const v = clean(t); if (v.length < 2 || /^(nao sei|sei la)$/.test(normalize(v))) return null; biz.what = v.replace(/^(eu )?(tenho|vendo|faco|trabalho com|sou)\s+(uma?\s+)?/i, ''); save(); return askNext(); };
+      c.expect = interview((n, t) => { const v = clean(t); if (v.length < 2 || /^(nao sei|sei la|pular)$/.test(normalize(v))) return null; biz.what = v.replace(/^(eu )?(tenho|vendo|faco|trabalho com|sou)\s+(uma?\s+)?/i, ''); save(); return askNext(); });
       return p('Bora montar seu plano de marketing! 📈 São 3 perguntas rápidas.') + p('<b>1. O que você vende ou qual é o seu negócio?</b> (ex.: "brigadeiros gourmet", "loja de roupas femininas", "serviço de design")');
     }
     if (!biz.audience) { // ' ' = pulou
-      c.expect = (n, t) => { biz.audience = /^(nao sei|sei la|pular|tanto faz)/.test(normalize(t)) ? '' : clean(t); biz.audience = biz.audience || ' '; save(); return askNext(); };
+      c.expect = interview((n, t) => { biz.audience = /^(nao sei|sei la|pular|tanto faz)/.test(normalize(t)) ? '' : clean(t); biz.audience = biz.audience || ' '; save(); return askNext(); });
       return p(`Anotado: <b>${escapeHtml(biz.what)}</b>.`) + p('<b>2. Quem é o seu cliente?</b> (ex.: "mulheres de 20 a 35 anos do meu bairro", "pequenas empresas"). Se não souber, diga "pular".') + chips(['pular']);
     }
     if (biz.budget == null) {
-      c.expect = (n) => { const m = n.replace(/\./g, '').match(/(\d+(?:,\d+)?)/); biz.budget = m ? parseFloat(m[1].replace(',', '.')) : 0; save(); return marketingPlan(); };
+      c.expect = interview((n) => {
+        if (/(nao sei|sei la|pular|tanto faz)/.test(n)) return marketingPlan(); // plano sem a divisão do orçamento
+        const value = parseMoney(n);
+        if (value == null) { const again = askNext(); return p('Não entendi o valor. Pode escrever só o número?') + again; }
+        biz.budget = value; save(); return marketingPlan();
+      });
       return p('<b>3. Quanto você pode investir em marketing por mês?</b> (ex.: "200", ou "0" se não tiver verba agora)') + chips(['0', '100', '300', '1000']);
     }
     return marketingPlan();
@@ -131,7 +158,7 @@
   }
 
   /* ---------- Ferramentas ---------- */
-  const num = (s) => parseFloat(String(s).replace(/\./g, '').replace(',', '.'));
+  const num = V.parseNum;
   const subject = (n, re) => { const m = n.match(re); return m ? m[m.length - 1].trim() : (biz.what || ''); };
 
   const SKILLS = [
@@ -229,7 +256,7 @@
         const c = n.replace(/r\$\s*/g, '');
         const fixed = num((c.match(/(?:custos? fixos?|despesas?)\s*(?:de|e|=)?\s*([\d.,]+)/) || [])[1]);
         const price = num((c.match(/preco\s*(?:de|e|=)?\s*([\d.,]+)/) || [])[1]);
-        const varc = num((c.match(/custo(?:\s+variavel)?\s*(?:de|e|=)?\s*([\d.,]+)(?!.*fixo)/) || [])[1] || 0);
+        const varc = num((c.match(/custo(?:\s+variavel)?\s*(?:de|e|=)?\s*([\d.,]+)/) || [])[1] || 0);
         if (!fixed || !price) return p('Use assim: "ponto de equilíbrio custos fixos 2000 preço 50 custo 20".');
         const mc = price - varc;
         if (mc <= 0) return p('O preço está menor ou igual ao custo. Assim você nunca empata. Aumente o preço!');

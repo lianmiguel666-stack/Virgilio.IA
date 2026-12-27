@@ -59,6 +59,13 @@
     dolar: 'USD', dolares: 'USD', usd: 'USD', real: 'BRL', reais: 'BRL', brl: 'BRL', euro: 'EUR', euros: 'EUR', eur: 'EUR',
     libra: 'GBP', libras: 'GBP', iene: 'JPY', ienes: 'JPY', peso: 'ARS', pesos: 'ARS', bitcoin: 'BTC', yuan: 'CNY', franco: 'CHF'
   };
+  // aceita "1.500,50 reais em dólares" e "R$ 1.500,50 em dólares"
+  const AMOUNT = '(\\d{1,3}(?:\\.\\d{3})+(?:,\\d+)?|\\d+(?:[.,]\\d+)?)';
+  const EXCHANGE_RE = new RegExp(`${AMOUNT}\\s*([a-z]+)\\s+(?:em|para|pra)\\s+([a-z]+)`);
+  function exchange(n) {
+    const m = n.replace(new RegExp('r\\$\\s*' + AMOUNT), '$1 reais').match(EXCHANGE_RE);
+    return m && CURRENCIES[m[2]] && CURRENCIES[m[3]] ? m : null;
+  }
   let ratesCache = null;
   async function rates() {
     if (ratesCache && Date.now() - ratesCache.t < 3600000) return ratesCache.r;
@@ -175,7 +182,10 @@
           let target, body;
           let m = n.match(/como (?:se )?(?:diz|fala|escreve)\s+(.+)\s+em\s+([a-z]+)\??$/);
           if (m) { target = LANGS[m[2]]; body = text.match(/(?:diz|fala|escreve)\s+(.+)\s+em\s+\S+\??$/i)[1].replace(/^["“]|["”]$/g, ''); }
-          else {
+          else if (!text.includes(':') && (m = n.match(/^traduz\w*\s+(.+)\s+(?:para|pra|em)\s+(?:o\s+)?([a-z]+)[.?!]*$/)) && LANGS[m[2]]) { // "traduz bom dia para inglês"
+            target = LANGS[m[2]];
+            body = text.match(/^\S+\s+(.+)\s+(?:para|pra|em)\s+(?:o\s+)?\S+$/i)[1].replace(/^["“]|["”]$/g, '');
+          } else {
             m = n.match(/para\s+(?:o\s+)?([a-z]+)/);
             target = m ? LANGS[m[1]] : 'en';
             body = text.includes(':') ? text.slice(text.indexOf(':') + 1).trim() : text.replace(/^(traduz\w*|tradu[çc][ãa]o)\s+(para\s+(o\s+)?\S+\s+)?/i, '').trim();
@@ -196,13 +206,13 @@
       skills: [{
         name: 'moeda',
         test: (n) => /(cotacao|quanto (esta|ta|vale|custa) o)\s+(do |da |o )?(dolar|euro|libra|iene|peso|bitcoin|yuan|franco)/.test(n)
-          || /\d+(?:[.,]\d+)?\s*(dolar|dolares|reais|real|euros?|libras?|ienes?|pesos?|usd|brl|eur|bitcoin|yuan)\s+(em|para|pra)\s+(dolar|dolares|reais|real|euros?|libras?|ienes?|pesos?|usd|brl|eur|bitcoin|yuan)/.test(n),
+          || !!exchange(n),
         run: async (n) => {
           try {
             const r = await rates();
-            let m = n.match(/(\d+(?:[.,]\d+)?)\s*([a-z]+)\s+(?:em|para|pra)\s+([a-z]+)/);
+            const m = exchange(n);
             let amount = 1, from, to = 'BRL';
-            if (m && CURRENCIES[m[2]] && CURRENCIES[m[3]]) { amount = V.parseNum(m[1]); from = CURRENCIES[m[2]]; to = CURRENCIES[m[3]]; }
+            if (m) { amount = V.parseNum(m[1]); from = CURRENCIES[m[2]]; to = CURRENCIES[m[3]]; }
             else { from = CURRENCIES[n.match(/(dolar|euro|libra|iene|peso|bitcoin|yuan|franco)/)[1]]; }
             if (!r[from] || !r[to]) return p('Não tenho a cotação dessa moeda.');
             const value = amount / r[from] * r[to];

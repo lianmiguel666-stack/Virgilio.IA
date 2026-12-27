@@ -12,11 +12,11 @@ Quem responde é **Virgílio, o bardo**: um mascote em pixel art que fica parado
 | --- | --- |
 | 📋 Tarefas | `adicionar tarefa estudar 45 min urgente`, `terminei estudar`, `minhas tarefas`, `apague a tarefa X` |
 | 🗓️ Planejamento | `o que devo fazer primeiro?`, `organize meu dia`, `iniciar foco` |
-| ⏰ Lembretes | `me lembre em 10 minutos de beber água`, `me lembre às 18h de ligar pra mãe`, `timer de 5 minutos` |
+| ⏰ Lembretes | `me lembre em 10 minutos de beber água`, `me lembre amanhã às 9h de pagar a conta`, `me lembre sexta às 3 da tarde de ligar pra mãe`, `timer de 5 minutos` |
 | 💻 Scripts e programas | `crie um jogo da velha em HTML`, `jogo de adivinhação em python`, `agenda de contatos em php`, `servidor api em javascript`, depois `agora em php` |
 | 🎮 GTA 6 | `o que você sabe do GTA 6`, `quando sai o gta 6`, `personagens do gta 6`, `gta 6 vai sair pra pc?` |
 | 🎨 Imagens | `gere uma imagem de pôr do sol na praia`, depois `outra` |
-| 🧮 Matemática | `quanto é 2^10`, `5! + raiz de 16`, `resolva 2x + 3 = 11`, `x² - 5x + 6 = 0`, `tabuada do 7`, `20% de 250` |
+| 🧮 Matemática | `quanto é 2^10`, `5! + raiz de 16`, `resolva 2x + 3 = 11`, `x² - 5x + 6 = 0`, `2 mais 2`, `200 - 10%`, `tabuada do 7`, `20% de 250` |
 | 📏 Conversões | `5 km em milhas`, `30 °c em fahrenheit`, `2 gb em mb`, `100 km/h em m/s` |
 | 📅 Datas | `quantos dias até o natal`, `que dia da semana foi 15/11/1889`, `idade de quem nasceu em 10/05/2008` |
 | 🌎 Pesquisa | `o que é fotossíntese`, `quem foi Santos Dumont` (Wikipedia), `clima em São Paulo` (Open-Meteo) |
@@ -67,9 +67,9 @@ Adicione o endereço do site em `VIRGILIO_ORIGENS`.
 
 **Atualizar a Santa & Co:** `node servidor/ferramentas/importar_santa.mjs ../Santa-e-co-` e reinicie o servidor.
 
-**Cuidados já incluídos:** a chave fica só no servidor; há limite de mensagens por minuto e por dia; só sites liberados acessam; a IA é instruída a não inventar preço nem prazo. O limite é contado na memória de um processo.
+**Cuidados já incluídos:** a chave fica só no servidor; há limite de mensagens por minuto e de respostas com IA por dia (depois dele, os documentos continuam respondendo); outros sites não conseguem usar o servidor pelo navegador; a IA é instruída a não inventar preço nem prazo. O limite é contado na memória de um processo. Atrás de um proxy, defina `FORWARDED_ALLOW_IPS` (veja `.env.example`), senão todos os visitantes dividem o mesmo limite.
 
-**Testes:** `pip install -r servidor/requirements-dev.txt` e `python -m pytest servidor`.
+**Testes:** `pip install -r servidor/requirements-dev.txt` e `python -m pytest servidor` para o servidor; `node --test testes/*.test.mjs` para o chat.
 
 ## Memória e conversa (v5)
 
@@ -161,6 +161,7 @@ js/app.js             interface: tarefas, lembretes, voz, chat
 js/ai.js              ligação com o servidor de IA
 servidor/             API em FastAPI, modelos de negócio e testes
 widget/               botão de atendimento para outros sites
+testes/               testes do chat (Node, sem navegador)
 assets/icon.svg       ícone
 ```
 

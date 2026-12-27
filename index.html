@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <meta name="description" content="virgilio.ia: assistente pessoal que organiza tarefas, cria scripts, gera imagens, faz contas e pesquisa, direto no navegador.">
-  <link rel="stylesheet" href="css/style.css?v=6.0">
+  <link rel="stylesheet" href="css/style.css?v=6.1">
   <script>
     // aplica o tema salvo antes de desenhar a página (evita piscar)
     try { const t = (JSON.parse(localStorage.getItem('virgilio.settings')) || {}).theme; if (t === 'dark' || ((!t || t === 'auto') && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.dataset.theme = 'dark'; } catch (e) {}
@@ -70,8 +70,8 @@
       <section class="update-banner" aria-label="Atualização do virgilio.ia">
         <div>
           <span class="section-kicker">Atualização</span>
-          <strong>Versão 6.0</strong>
-          <p>O Virgílio agora pode usar IA de verdade e atender por um negócio.</p>
+          <strong>Versão 6.1</strong>
+          <p>Lembretes, contas e tarefas do dia mais espertos.</p>
         </div>
         <button class="ghost-button" id="updateButton" type="button">Ver novidades</button>
       </section>
@@ -115,7 +115,7 @@
             <div class="math-tools">
               <form class="tool-box" id="calculatorForm">
                 <label for="calculatorInput">Expressão</label>
-                <div class="tool-input-row"><input id="calculatorInput" inputmode="decimal" placeholder="Ex.: (18 * 4) + 12 / 2 ou x² - 5x + 6 = 0" autocomplete="off"><button class="small-button" type="submit">Calcular</button></div>
+                <div class="tool-input-row"><input id="calculatorInput" placeholder="Ex.: (18 * 4) + 12 / 2 ou x² - 5x + 6 = 0" autocomplete="off"><button class="small-button" type="submit">Calcular</button></div>
                 <output id="calculatorResult" class="tool-result">Resultado aparecerá aqui</output>
               </form>
               <form class="tool-box" id="percentageForm">
@@ -268,7 +268,7 @@
 
   <dialog id="taskDialog" class="task-dialog">
     <form method="dialog" id="taskForm">
-      <button class="close-button" value="cancel" formnovalidate aria-label="Fechar">×</button>
+      <button class="close-button" type="button" aria-label="Fechar">×</button>
       <span class="section-kicker">Um passo de cada vez</span>
       <h2>Adicionar tarefa</h2>
       <label for="taskTitle">O que precisa ser feito?</label>
@@ -299,22 +299,22 @@
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="js/core.js?v=6.0"></script>
-  <script src="js/mascot.js?v=6.0"></script>
-  <script src="js/math.js?v=6.0"></script>
-  <script src="js/templates-extra.js?v=6.0"></script>
-  <script src="js/templates-programs.js?v=6.0"></script>
-  <script src="js/codegen.js?v=6.0"></script>
-  <script src="js/highlight.js?v=6.0"></script>
-  <script src="js/image.js?v=6.0"></script>
-  <script src="js/knowledge.js?v=6.0"></script>
-  <script src="js/ai.js?v=6.0"></script>
-  <script src="js/brain.js?v=6.0"></script>
-  <script src="js/extensions.js?v=6.0"></script>
-  <script src="js/games.js?v=6.0"></script>
-  <script src="js/dialogue.js?v=6.0"></script>
-  <script src="js/planner.js?v=6.0"></script>
-  <script src="js/business.js?v=6.0"></script>
-  <script src="js/app.js?v=6.0"></script>
+  <script src="js/core.js?v=6.1"></script>
+  <script src="js/mascot.js?v=6.1"></script>
+  <script src="js/math.js?v=6.1"></script>
+  <script src="js/templates-extra.js?v=6.1"></script>
+  <script src="js/templates-programs.js?v=6.1"></script>
+  <script src="js/codegen.js?v=6.1"></script>
+  <script src="js/highlight.js?v=6.1"></script>
+  <script src="js/image.js?v=6.1"></script>
+  <script src="js/knowledge.js?v=6.1"></script>
+  <script src="js/ai.js?v=6.1"></script>
+  <script src="js/brain.js?v=6.1"></script>
+  <script src="js/extensions.js?v=6.1"></script>
+  <script src="js/games.js?v=6.1"></script>
+  <script src="js/dialogue.js?v=6.1"></script>
+  <script src="js/planner.js?v=6.1"></script>
+  <script src="js/business.js?v=6.1"></script>
+  <script src="js/app.js?v=6.1"></script>
 </body>
 </html>

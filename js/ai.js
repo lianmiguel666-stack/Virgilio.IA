@@ -17,6 +17,9 @@
       .map((b) => `<p>${b.replace(/^- /gm, '• ').replace(/\n/g, '<br>')}</p>`).join('');
   }
 
+  // o servidor aceita 4000 caracteres; não deixa um emoji cortado ao meio
+  const cut = (s) => s.slice(0, 4000).replace(/[\uD800-\uDBFF]$/, '');
+
   function status(msg) { const el = $('#serverStatus'); if (el) el.textContent = msg; }
 
   async function connect(url) {
@@ -43,7 +46,8 @@
   // Devolve HTML, ou '' quando não há resposta (aí o cérebro segue com as regras)
   async function ask(text) {
     if (!ready || (!hasAi && !settings.model)) return '';
-    const mine = { role: 'user', content: text.slice(0, 4000) };
+    const mine = { role: 'user', content: cut(text) };
+    const model = settings.model, before = turns;
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), 90000);
     try {
@@ -54,7 +58,8 @@
       const d = await r.json();
       if (r.status === 429) return `<p>${escapeHtml(d.detail)}</p>`;
       if (!r.ok || !d.resposta) return '';
-      turns = [...turns, mine, { role: 'assistant', content: d.resposta.slice(0, 4000) }].slice(-10);
+      // trocou de modelo ou limpou a conversa enquanto esperava: não mistura as duas
+      if (settings.model === model && turns === before) turns = [...turns, mine, { role: 'assistant', content: cut(d.resposta) }].slice(-10);
       return toHtml(d.resposta);
     } catch { return ''; } finally { clearTimeout(t); }
   }
@@ -75,5 +80,5 @@
     }
   }
 
-  V.ai = { ask, connect, init, forget: () => { turns = []; }, business: () => ready && !!settings.model };
+  V.ai = { ask, connect, init, forget: () => { turns = []; }, business: () => ready && !!settings.model, personal: () => ready && hasAi && !settings.model };
 })();

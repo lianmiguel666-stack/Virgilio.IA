@@ -59,12 +59,13 @@
     { id: 'mandar', re: /\b(vai (se |te )?(fuder|foder|fude|ferrar|lascar|catar coquinho|pro inferno|pra puta|a merda|tomar no)|vtnc|vsf|tnc|vai tomar|cala (a |essa )?boca|cale (a )?boca|cala-se|fica quieto|some daqui)\b/ },
     { id: 'geral', re: /\b(otari[oa]|babaca|trouxa|palhac[oa]|ridicul[oa]|besta|chat[oa] pra caramba|corn[oa]|arrombad[oa]|desgracad[oa]|vagabund[oa]|cuzao|fdp|filh[oa] da puta|puta|viad[oa]|bich[ao]|nojent[oa]|escrot[oa]|imprestavel|feio pra caramba|lazarento|maldito|praga|verme|fracassad[oa]|perdedor[a]?|bob[oa]o?)\b/ }
   ];
+  const ABOUT_SELF = /^(?:eu )?(?:sou|estou|to|tou|me sinto|me acho|fui|sou muito|fiquei)\b(?!.*\b(?:voce|vc|virgilio|bardo|robo)\b)/; // "sou burro" não é xingar o bardo
   const TARGET = /\b(voce|vc|ce|tu|seu|sua|virgilio|ia|robo|bot|bardo|maquina|assistente|chat)\b/;
   const NOT_INSULT = /^(o que (e|significa)|quem (e|foi)|significado|defina|definicao|traduz|crie|gere|faca|escreva|conte|pesquis|explique)\b/;
 
   function insultGroup(n) {
     const c = clean(n);
-    if (NOT_INSULT.test(c)) return null;
+    if (NOT_INSULT.test(c) || ABOUT_SELF.test(c)) return null;
     for (const g of INSULT_GROUPS) {
       if (!g.re.test(c)) continue;
       if (g.id === 'mandar' || TARGET.test(c) || words(c) <= 2) return g.id;
@@ -171,7 +172,7 @@
     if ((m = c.match(/^(?:eu )?tenho (um|uma|dois|duas|tres|\d+) (cachorr\w*|gat\w*|peix\w*|passar\w*|papagai\w*|hamster\w*|coelh\w*|tartarug\w*|calopsit\w*|cavalo\w*|pet\w*)(?: (?:que se chama|chamad[oa]s?|de nome) (.+))?$/))) {
       const pet = orig(n, text, `${m[1]} ${m[2]}`) + (m[3] ? ' chamado ' + capitalize(tidy(orig(n, text, m[3]))) : '');
       addUnique(profile.pets, pet); saveProfile(); D.topic = { kind: 'pet' };
-      if (!m[3]) D.expect = (n2, t2) => { const w = clean(n2); if (words(w) > 3 || COMMAND.test(w)) return null; profile.pets[profile.pets.length - 1] = pet + ' chamado ' + capitalize(tidy(t2)); saveProfile(); return p(`${escapeHtml(capitalize(tidy(t2)))}! Nome bonito. Guardei. 🐾`); };
+      if (!m[3]) D.expect = (n2, t2) => { const w = clean(n2); if (words(w) > 3 || COMMAND.test(w) || understood(n2, t2)) return null; profile.pets[profile.pets.length - 1] = pet + ' chamado ' + capitalize(tidy(t2)); saveProfile(); return p(`${escapeHtml(capitalize(tidy(t2)))}! Nome bonito. Guardei. 🐾`); };
       return p(`Que legal, ${escapeHtml(pet)}! 🐾 Guardei.`) + (m[3] ? '' : p('Qual o nome?'));
     }
     // trabalho / estudo ("estudo de manhã" é horário, não curso: fica com o planejador)
@@ -209,8 +210,12 @@
     return null;
   }
 
+  // alguma habilidade reconhece esta mensagem? então ela não é a resposta de uma pergunta minha
+  const understood = (n, text) => V.SKILLS.some((s) => { try { return s.test(n, text); } catch { return false; } });
+
   function expectMoreLikes(n, text) {
     const c = clean(n);
+    if (/^(eu )?(tambem )?(gosto|curto|amo|adoro)\b/.test(c) ? false : understood(n, text)) return null;
     if (words(c) > 5 || COMMAND.test(c) || /^(nada|nao|sim|so isso|mais nada)\b/.test(c) || insultGroup(n)) {
       if (/^(nada|so isso|mais nada|nao sei)\b/.test(c)) return p('Beleza, já sei bastante de você. 😄');
       return null;
@@ -297,6 +302,20 @@
   const REACT = /^(serio|serio mesmo|jura|mentira|nossa|uau|wow|caramba|que legal|legal|top|massa|show|interessante|incrivel|que da hora|da hora|irado|bacana|sinistro)$/;
   const AGAIN_SKILLS = ['piada', 'frase', 'curiosidade', 'conselho'];
 
+  // Pedido de socorro: vem antes de tudo (nome, perguntas pendentes, IA e modelos de negócio)
+  const WISH = '(?:quero|queria|querendo|gostaria de|a ?fim de|desejo|vontade de|pensando em|pensei em|penso em|melhor|devia|deveria)(?: (?:muito|mesmo|so|logo|realmente|eu))*';
+  const HARMLESS = new RegExp([
+    'esquadrao suicida', '\\b(?:vai|vao|quer|querem|ia) me matar', 'minha vida (?:social|amorosa|financeira|profissional)',
+    '(?:morrer|matar|cortando) de (?:tanto )?(?:rir|comer|trabalhar|estudar|vergonha|fome|calor|frio|sono|tedio|saudade|medo)'
+  ].join('|'), 'g');
+  const CRISIS = new RegExp([
+    `\\b${WISH} (?:morrer|estar mort[oa]|sumir do mundo|nao existir)\\b`, `\\b(?:${WISH}|vou|preciso) me (?:cortar|machucar|ferir)\\b`,
+    '\\b(?:me|mim) (?:matar|suicidar|enforcar)\\b', '\\bsuicid(?:io|ar|as?)\\b', '\\bme cortando\\b', '\\beu me corto\\b',
+    '(?:tirar|acabar com|fim (?:a|na|em)) (?:a )?minha (?:propria )?vida', 'nao (?:quero|aguento)(?: mais)? (?:viver|existir)\\b',
+    '(?:sem|perdi a|perdendo a|nao tenho(?: mais)?(?: a)?) vontade de viver', 'pular d(?:a|o|e uma?) (?:ponte|predio|janela|viaduto)'
+  ].join('|'));
+  const isCrisis = (n) => CRISIS.test(clean(n).replace(HARMLESS, ' '));
+
   const SKILLS = [
     {
       name: 'xingamento',
@@ -305,9 +324,18 @@
     },
     {
       name: 'apoio',
-      test: (n) => /(quero morrer|vou me matar|me matar|suicid|tirar minha vida|nao quero mais viver|me machucar)/.test(n),
-      run: () => p(`Ei, ${name()}, fico muito feliz que você falou isso comigo. 💙 Você não precisa passar por isso sozinho.`) +
+      test: isCrisis,
+      run: () => p(`Ei, ${name()}, fico muito feliz que você falou isso comigo. 💙 Você não precisa passar por isso sem ajuda.`) +
         p('Liga ou manda mensagem agora pro <b>CVV: 188</b> (grátis, 24h) ou acessa <a href="https://cvv.org.br" target="_blank" rel="noopener">cvv.org.br</a>. Se estiver em perigo, liga 192 (SAMU). Conversar com alguém de confiança também ajuda muito.')
+    },
+    {
+      name: 'autocritica',
+      test: (n) => { // o xingamento vem logo depois do verbo: "estou jogando lixo fora" não conta
+        const c = clean(n);
+        const rest = c.replace(/^(?:eu )?(?:sou|estou|to|tou|me sinto|me acho|fui|fiquei)(?: (?:me sentindo|muito|tao|mesmo|meio|bem|uma?|o|a|pessoa))* /, '');
+        return rest !== c && INSULT_GROUPS.some((g) => ['burro', 'idiota', 'lixo', 'inutil'].includes(g.id) && rest.search(g.re) === 0);
+      },
+      run: () => p(`Ei, ${name()}, não fala assim de você. 💙 Todo mundo trava ou erra às vezes, e isso não te define.`) + p('Quer me contar o que aconteceu? Se for uma tarefa difícil, a gente divide em passos pequenos.')
     },
     {
       name: 'desculpa',
@@ -416,7 +444,7 @@
         const c = clean(n);
         const prev = /(ontem|ultima vez|outro dia|antes de ontem|semana passada)/.test(c);
         const src = prev ? prevTurns : dialog.turns.filter((t) => t.t >= D.sessionStart);
-        const meaningful = src.filter((t) => !['saudacao', 'xingamento', 'o-que-eu-disse', 'risada', 'reacao', 'e-voce', 'obrigado', 'por-que', 'outra', 'sim-nao-solto', 'repetir', 'desculpa'].includes(t.s) && t.u.length > 3);
+        const meaningful = src.filter((t) => !['saudacao', 'xingamento', 'apoio', 'o-que-eu-disse', 'risada', 'reacao', 'e-voce', 'obrigado', 'por-que', 'outra', 'sim-nao-solto', 'repetir', 'desculpa'].includes(t.s) && t.u.length > 3);
         const last = meaningful.slice(-4);
         if (!last.length) return p(prev ? 'Não tenho registro de conversas anteriores ainda.' : 'A gente acabou de começar a conversar! 😄');
         return p(prev ? 'Da última vez você me disse:' : 'Até agora você me disse:') + list(last.map((t) => `“${escapeHtml(t.u)}”`));
@@ -475,7 +503,7 @@
     test: (n) => /^(esqueca|esquece|apague|apaga|remova) (que|isso:?|o fato)\s+\S/.test(clean(n)),
     run: (n) => {
       const target = clean(n).replace(/^(esqueca|esquece|apague|apaga|remova) (que|isso|o fato)\s+/, '').replace(/^(eu )?(gosto de|nao gosto de|odeio|amo|adoro|curto|tenho|sou|meu|minha)\s+/, '');
-      const ws = target.split(' ').filter((w) => w.length > 2);
+      const ws = target.split(' ').filter((w) => w.length > 2 && !/^(favorit|preferid)[oa]s?$/.test(w));
       if (!ws.length) return null;
       const hit = (s) => ws.every((w) => normalize(s).includes(w));
       let removed = 0;
@@ -499,7 +527,7 @@
     const since = Date.now() - dialog.lastSeenBefore;
     const when = since > 86400000 * 2 ? `${Math.round(since / 86400000)} dias` : since > 86400000 ? 'um dia' : 'umas horas';
     bits.push(`Faz ${when} que a gente não conversa.`);
-    const lastMeaningful = prevTurns.filter((t) => !['saudacao', 'xingamento', 'risada', 'reacao', 'obrigado', 'sim-nao-solto'].includes(t.s) && t.u.length > 6).pop();
+    const lastMeaningful = prevTurns.filter((t) => !['saudacao', 'xingamento', 'risada', 'reacao', 'obrigado', 'sim-nao-solto', 'apoio', 'autocritica'].includes(t.s) && t.u.length > 6).pop();
     if (lastMeaningful) bits.push(`Da última vez você me falou: “${escapeHtml(lastMeaningful.u.slice(0, 80))}”.`);
     if (profile.mood && /triste|ansioso|cansado|doente|irritado/.test(profile.mood.value)) bits.push(`Você disse que estava ${escapeHtml(profile.mood.value)}. Melhorou?`);
     if (dialog.insultsLastSession >= 2) bits.push(`E da última vez você me xingou ${dialog.insultsLastSession} vezes. Hoje vai ser educado? 😏`);
@@ -516,8 +544,15 @@
     let out = null, skill = null;
     D.forceSkill = null;
 
+    // 0. pedido de socorro nunca vira nome, gosto ou pergunta para a IA
+    const crisis = isCrisis(n);
+    if (crisis) { D.expect = null; out = V.SKILLS.find((s) => s.name === 'apoio').run(n); skill = 'apoio'; }
+
     // 1. alguma pergunta minha esperando resposta? (xingamento sempre tem prioridade)
-    if (D.expect && !insultGroup(n)) {
+    // num atendimento de negócio, a pessoa pergunta sem ter que dizer o nome antes
+    const business = !!V.ai?.business();
+    if (business && D.expect === askNameExpect) D.expect = null;
+    if (!out && D.expect && !insultGroup(n)) {
       const fn = D.expect; D.expect = null;
       try { out = await fn(n, text); } catch { out = null; }
       if (out) skill = 'expect';
@@ -535,9 +570,9 @@
     if (skill !== 'xingamento' && skill !== 'desculpa' && skill !== 'elogio' && D.streak && Math.random() < 0.3) D.streak = Math.max(0, D.streak - 1);
 
     // ainda sem nome? continua esperando a resposta e lembra de perguntar
-    if (D.askedName && !settings.nameKnown) {
+    if (D.askedName && !settings.nameKnown && !business) {
       if (!D.expect) D.expect = askNameExpect;
-      if (skill !== 'xingamento' && !D.nameNudged) { D.nameNudged = true; out += p('<small>Aliás, como posso te chamar?</small>'); }
+      if (skill !== 'xingamento' && skill !== 'apoio' && !D.nameNudged) { D.nameNudged = true; out += p('<small>Aliás, como posso te chamar?</small>'); }
     }
     // usa o nome da pessoa de vez em quando, para ficar mais pessoal
     const first = settings.nameKnown && settings.name ? escapeHtml(settings.name.split(' ')[0]) : '';
@@ -561,9 +596,16 @@
   function captureName(n, text) {
     const c = clean(n);
     if (COMMAND.test(c) && !/^(meu nome|me chamo|eu me chamo|pode me chamar|me chame)/.test(c)) return null;
+    // pedidos e frases que o Virgílio entende não são nomes ("organize meu dia", "estou triste")
+    const explicit = /^(?:(?:oi|ola|e ai|eai|opa|salve) )?(?:meu nome|me chamo|eu me chamo|pode me chamar|me chame|me chama|(?:eu )?sou [oa]) /.test(c)
+      || (/^(eu )?sou /.test(c) && /^\p{Lu}\p{Ll}+(?:\s+\p{Lu}\p{Ll}+)*[.!]?$/u.test(text.replace(/^(?:eu\s+)?sou\s+/i, ''))); // "sou João", mas não "sou professor"
+    if (!explicit) {
+      if (/^(?:(?:eu|quero|queria|preciso|estou|to|tou|tenho|gosto|nao|voce|vc|me|vamos|bora|pode|monte|monta|fale|fala|jogo|jogar)\b|(?:organiz|planej)\w*)/.test(c) && words(c) > 1) return null;
+      if (understood(n, text)) return null;
+    }
     let raw = text.trim().replace(/[!?.,;]+$/g, '')
       .replace(/^(oi|ola|olá|e ai|eai|opa|salve)[,!]?\s+/i, '')
-      .replace(/^(meu nome (é|e)|me chamo|eu me chamo|pode me chamar de|me chame de|me chama de|eu sou (o|a)|sou (o|a)|sou|é|e)\s+/i, '');
+      .replace(/^(meu nome (é|e)|me chamo|eu me chamo|pode me chamar de|me chame de|me chama de|eu sou (o|a)|sou (o|a)|eu sou|sou|é|e)\s+/i, '');
     if (/^(oi+|ola|e ai|eai|opa|salve|hey|bom dia|boa tarde|boa noite|tudo bem|beleza|sim|nao|ok|blz|valeu|obrigad\w*|kkk*|haha\w*|nada|ninguem|sei la|tchau|ajuda|teste|qualquer|qualquer um)$/.test(normalize(raw))) return null;
     const parts = raw.split(/\s+/).filter(Boolean);
     if (!parts.length || parts.length > 4 || !/^[\p{L}][\p{L}' -]*$/u.test(raw)) return null;

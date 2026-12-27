@@ -45,22 +45,88 @@
 
   const detectLang = (n) => /\bphp\b/.test(n) ? 'php' : /python|phyton|pyton|\bpy\b/.test(n) ? 'py' : /node|nodejs|terminal|console/.test(n) ? 'js' : /\bcss\b|estilo|estiliz/.test(n) ? 'css' : /html|pagina|site|tela/.test(n) ? 'html' : /javascript|\bjs\b|script/.test(n) ? 'js' : null;
 
+  const NUM = '\\d+(?:[.,]\\d+)?|uma?|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|quinze|vinte|trinta|quarenta|cinquenta|meia';
+  // "10 minutos", "1h30", "uma hora e meia", "2 horas e 15 minutos"
+  const DURATION = `(${NUM})\\s*(?:(h)\\s*(\\d{2})(?:\\s*min\\w*)?|(segundos?|seg|s|minutos?|min|m|horas?|hrs?|hs|h))(?:\\s+e\\s+(?:(mei[ao])|(${NUM})(?:\\s*(?:minutos?|min)|(?=\\s+(?:de|que|pra|para)\\b|$))))?\\b`;
+  const DURATION_RE = new RegExp('\\b' + DURATION);
+  const DELAY_RE = new RegExp('(?:\\bem|daqui(?:\\s+a)?|dentro de|depois de)\\s+' + DURATION);
+  function durationMs(m) {
+    const unit = (m[2] || m[4])[0];
+    const secs = unit === 's' ? 1 : unit === 'h' ? 3600 : 60;
+    return (V.parseNum(m[1]) * secs + (+m[3] || 0) * 60 + (m[5] ? secs / 2 : 0) + (m[6] ? V.parseNum(m[6]) * 60 : 0)) * 1000;
+  }
+
+  const REMIND_CMD = /^(?:(?:me|por favor)\s+)?(?:lembr\w*|avis\w*|alarme|despert\w*)(?:-me|\s+me)?\s*(?:para\s+)?$/;
+  const CLOCK_RE = /\b(?:as\s+(\d{1,2})|a\s+(1)(?=\s*(?:h|:|da\s+(?:manha|tarde|noite|madrugada))))(?:[:h](\d{2})(?:\s*min\w*)?)?\s*(?:horas?|hrs?|hs|h)?(?:\s+e\s+(meia|\d{1,2}(?=\s*min)|\d{2}(?=\s+(?:de|da|que|pra|para)\b|$))(?:\s*min\w*)?)?(?:\s+da\s+(manha|tarde|noite|madrugada))?(?![a-z0-9])/g;
+  const DAY_RE = /\b(?:(depois de amanha|amanha|hoje)|(?:n[ao]\s+|ess[ae]\s+|proxim[ao]\s+)?(domingo|segunda|terca|quarta|quinta|sexta|sabado)(?:[- ]feira)?|(?:no\s+)?dia\s+(\d{1,2}(?:\/\d{1,2}|\s+de\s+[a-z]+(?=\s))?)|(\d{1,2}\/\d{1,2}(?:\/\d{4})?))(?:\s+(?:de|a|pela)\s+(manha|tarde|noite))?(?![a-z0-9/])/g;
+  const WEEKDAYS = ['domingo', 'segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado'];
+
+  // a hora certa é a que tem marca ("17h", "3 da tarde"); sem marca, a última
+  function findClock(n) {
+    const all = [...n.matchAll(CLOCK_RE)];
+    return all.find((m) => m[3] || m[4] || m[5] || /\d\s*h/.test(m[0])) || all.pop();
+  }
+
+  // Só vale o dia que acompanha a hora ou o pedido; "a conta que vence amanhã" é assunto do lembrete
+  function findDay(n, clock) {
+    return [...n.matchAll(DAY_RE)].find((d) => {
+      const before = n.slice(0, d.index);
+      if (!before.trim() || REMIND_CMD.test(before)) return true;
+      if (!clock || /\bde\s+$/.test(before)) return false;
+      const end = d.index + d[0].length;
+      const next = d.index < clock.index ? n.slice(end, clock.index) : n.slice(clock.index + clock[0].length, d.index);
+      if (/^[\s,]*$/.test(next)) return !/\bque\s+(?:\S+\s+)?$/.test(before);
+      return !!d[1] && d.index < clock.index && !/\bque\b/.test(before);
+    });
+  }
+
+  function dayOf(d) {
+    const date = new Date(); date.setHours(0, 0, 0, 0);
+    if (d[1]) { date.setDate(date.getDate() + { hoje: 0, amanha: 1, 'depois de amanha': 2 }[d[1]]); return date; }
+    if (d[2]) { date.setDate(date.getDate() + (WEEKDAYS.indexOf(d[2]) - date.getDay() + 7) % 7); return date; }
+    const raw = d[3] || d[4];
+    if (/^\d+$/.test(raw)) { // "dia 30": deste mês ou do próximo
+      const day = +raw;
+      for (let k = 0; k < 3; k++) { const c = new Date(date.getFullYear(), date.getMonth() + k, day); if (c.getDate() === day && c >= date) return c; }
+      return null;
+    }
+    return V.parseDate(raw)?.date || null;
+  }
+
+  // Devolve { ms, cuts, at? }, { invalid } ou { needHour }. "cuts" são os trechos de tempo dentro de n.
   function parseDelay(n) {
-    // "em 10 minutos", "daqui a 2 horas", "daqui 30 segundos", "em meia hora"
-    let m = n.match(/(?:em|daqui(?:\s+a)?|dentro de|depois de)\s+(\d+(?:[.,]\d+)?|um|uma|dois|duas|tres|cinco|dez|quinze|vinte|trinta|meia)\s*(segundos?|seg|s|minutos?|min|m|horas?|h)\b/);
-    if (m) {
-      const v = V.parseNum(m[1]);
-      const unit = m[2][0] === 's' ? 1 : m[2][0] === 'h' ? 3600 : 60;
-      return { ms: v * unit * 1000, match: m[0] };
+    const wait = n.match(DELAY_RE);
+    if (wait) return { ms: durationMs(wait), cuts: [wait] };
+    const m = findClock(n);
+    const day = findDay(n, m);
+    if (!m) return day ? { needHour: true } : null;
+    const period = m[5] || day?.[5];
+    let h = +(m[1] || m[2]); const min = m[4] === 'meia' ? 30 : +(m[3] || m[4] || 0);
+    if (h > 24 || min > 59) return { invalid: true };
+    if (h === 24 || (h === 12 && period === 'noite')) h = 0;
+    else if (h < 12 && (period === 'tarde' || period === 'noite')) h += 12;
+    const d = day ? dayOf(day) : new Date();
+    if (!d) return { invalid: true };
+    d.setHours(h, min, 0, 0);
+    if (d <= new Date()) {
+      if (day?.[2]) d.setDate(d.getDate() + 7);
+      else if (day && day[1] !== 'hoje') return { invalid: true };
+      else d.setDate(d.getDate() + 1);
     }
-    // "às 15:30", "as 9h", "às 18h30"
-    m = n.match(/\bas\s+(\d{1,2})(?:[:h](\d{2}))?\s*(?:h|horas)?\b/);
-    if (m) {
-      const d = new Date(); d.setHours(+m[1], +(m[2] || 0), 0, 0);
-      if (d <= new Date()) d.setDate(d.getDate() + 1);
-      return { ms: d - Date.now(), match: m[0], at: d };
-    }
-    return null;
+    return { ms: d - Date.now(), cuts: day ? [m, day] : [m], at: d };
+  }
+
+  // tira os trechos de tempo do texto original (n e text têm o mesmo tamanho)
+  function cutOut(n, text, cuts) {
+    if (n.length !== text.length) text = n;
+    return cuts.slice().sort((a, b) => b.index - a.index).reduce((t, m) => t.slice(0, m.index) + ' ' + t.slice(m.index + m[0].length), text);
+  }
+
+  // "18:00", "amanhã 09:00", "03/02 09:00"
+  function whenLabel(date) {
+    const days = V.daysBetween(new Date(), date);
+    const day = days === 0 ? '' : days === 1 ? 'amanhã ' : new Date(date).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' ';
+    return { day, hour: new Date(date).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) };
   }
 
   const humanDuration = (ms) => {
@@ -71,6 +137,15 @@
     const h = Math.floor(m / 60), r = m % 60;
     return h + 'h' + (r ? String(r).padStart(2, '0') : '');
   };
+
+  const CONVERT_RE = /(-?\d[\d.]*(?:,\d+)?)\s*([a-z°²³/]+[23]?)\s+(?:em|para|pra|to|=)\s+([a-z°²³/]+[23]?)/;
+
+  // "2 mais 2" (é assim que o microfone escreve) vira "2 + 2"
+  const spokenMath = (t) => t
+    .replace(/([\d)])\s+mais\s+(?=[\d(])/gi, '$1 + ').replace(/([\d)])\s+menos\s+(?=[\d(])/gi, '$1 - ')
+    .replace(/([\d)])\s+(?:multiplicado por|vezes)\s+(?=[\d(])/gi, '$1 * ').replace(/([\d)])\s+dividido\s+(?:por|para)\s+(?=[\d(])/gi, '$1 / ')
+    .replace(/([\d)])\s+elevado\s+[aà]\s+(?=[\d(])/gi, '$1 ^ ').replace(/([\d)])\s+ao quadrado/gi, '$1²').replace(/([\d)])\s+ao cubo/gi, '$1³');
+  const mathText = (text) => spokenMath(text.replace(/^(quanto (é|e|da|dá)|calcule|calcula|resolva|resultado de|conta:?)\s*/i, '').replace(/[?=]+\s*$/, '').trim());
 
   /* =========================================================
      Habilidades
@@ -180,7 +255,7 @@
     {
       name: 'memoria-apagar',
       test: (n) => /(esqueca|apague|limpe)\s+(tudo|(a|sua) memoria|o que (voce )?sabe)/.test(n),
-      run: () => { facts = []; saveFacts(); return p('Pronto, esqueci tudo o que você tinha me contado.'); }
+      run: () => { facts = []; saveFacts(); delete settings.city; saveSettings(); return p('Pronto, esqueci tudo o que você tinha me contado.' + (settings.name ? ` Só guardei o seu nome, <b>${escapeHtml(settings.name)}</b>. Para trocar, diga "meu nome é ...".` : '')); }
     },
     {
       name: 'memoria-perguntar',
@@ -202,14 +277,15 @@
       test: (n) => /(lembr|avis|alarme|desperta)/.test(n) && !!parseDelay(n),
       run: (n, text) => {
         const delay = parseDelay(n);
-        // remove do texto original (com acentos) a parte do tempo e o comando
-        const loose = new RegExp(delay.match.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/[aeiouc]/g, '.').replace(/\s+/g, '\\s+'), 'i');
-        let what = text.replace(loose, ' ')
+        if (delay.invalid) return p('Esse dia ou horário não existe ou já passou. 😅 Ex.: "me lembre às 18h30 de ligar pra mãe".');
+        if (delay.needHour) return p('A que horas? Ex.: "me lembre amanhã às 9h de pagar a conta".');
+        let what = cutOut(n, text, delay.cuts)
           .replace(/^\s*(me\s+)?(lembre|lembra|lembrar|avise|avisa|alarme|desperte)(-me|\s+me)?\s*/i, '')
           .replace(/^\s*(de|que|para|pra)\s+/i, '').replace(/\s+/g, ' ').replace(/[.!?]+$/, '').trim();
         if (!what) what = 'seu lembrete';
         const r = V.app.addReminder(what, delay.ms);
-        const when = delay.at ? 'às ' + delay.at.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : 'em ' + humanDuration(delay.ms);
+        const w = delay.at && whenLabel(delay.at);
+        const when = w ? `${w.day}às ${w.hour}` : 'em ' + humanDuration(delay.ms);
         return p(`⏰ Combinado! Vou te lembrar de <b>${escapeHtml(r.text)}</b> ${when}.`) +
           (('Notification' in window) && Notification.permission === 'default' ? p('<small>Permita as notificações para eu avisar mesmo com a aba em segundo plano.</small>') : '');
       }
@@ -218,9 +294,9 @@
       name: 'timer',
       test: (n) => /^(timer|temporizador|cronometro|contagem)\b/.test(n) || /(timer|temporizador) de/.test(n),
       run: (n) => {
-        const m = n.match(/(\d+(?:[.,]\d+)?|um|uma|dois|cinco|dez|quinze|vinte|trinta|meia)\s*(segundos?|seg|s|minutos?|min|horas?|h)\b/);
+        const m = n.match(DURATION_RE);
         if (!m) return p('Por quanto tempo? Ex.: "timer de 5 minutos".');
-        const ms = V.parseNum(m[1]) * (m[2][0] === 's' ? 1 : m[2][0] === 'h' ? 3600 : 60) * 1000;
+        const ms = durationMs(m);
         V.app.addReminder('⏱ Timer de ' + humanDuration(ms) + ' acabou!', ms, true);
         return p(`⏱ Timer de <b>${humanDuration(ms)}</b> iniciado. Eu aviso quando acabar.`);
       }
@@ -231,7 +307,7 @@
       run: () => {
         const rs = V.app.reminders();
         if (!rs.length) return p('Você não tem lembretes ativos.');
-        return p('Seus lembretes:') + list(rs.map((r) => `<b>${new Date(r.at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</b> ${escapeHtml(r.text)}`));
+        return p('Seus lembretes:') + list(rs.sort((a, b) => a.at - b.at).map((r) => { const w = whenLabel(r.at); return `<b>${w.day}${w.hour}</b> ${escapeHtml(r.text)}`; }));
       }
     },
     {
@@ -316,6 +392,10 @@
         let title = after(text, /^(?:adicion\w*|add|anot\w*|cri\w*|nova)\s+(?:uma\s+)?(?:nova\s+)?tarefa\s*:?\s*(?:de\s+|para\s+)?(.+)/i)
           || after(text, /^(?:me\s+)?lembr\w*\s+(?:de\s+|que\s+)(.+)/i)
           || after(text, /^(?:preciso|tenho que|tenho de|devo)\s+(.+)/i);
+        // "amanhã" é o dia da tarefa; "a prova de amanhã" faz parte do título
+        const dayM = title.match(/\s*(?:(?:para|pra)\s+)?(depois de amanh[ãa]|(?<!\bde\s)amanh[ãa])/i);
+        const inDays = !dayM ? 0 : /depois/i.test(dayM[1]) ? 2 : 1;
+        if (dayM) title = (title.slice(0, dayM.index) + ' ' + title.slice(dayM.index + dayM[0].length)).replace(/\s+/g, ' ').trim();
         const priority = /urgente|importante|prioridade alta/i.test(title) ? 'high' : /quando der|sem pressa|depois/i.test(title) ? 'low' : 'medium';
         title = title.replace(/\s*[,(-]?\s*(urgente|importante|prioridade alta|quando der|sem pressa)\)?/gi, '').trim();
         const durMatch = title.match(/\s*(?:em|por|de|,)?\s*(\d+)\s*(min|minutos|h|hora|horas)\b/i);
@@ -324,14 +404,14 @@
         let period = '';
         const pm = title.match(/\s*,?\s*(?:hoje\s+)?(?:de|pela|à|a|na|no)\s+(manh[ãa]|tarde|noite)(?![a-zà-ú])/i);
         if (pm && !/mais\s+$/i.test(title.slice(0, pm.index))) { period = normalize(pm[1]); title = title.replace(pm[0], '').trim(); }
-        const today = !/amanh[ãa]|semana que vem|depois/i.test(title);
-        title = title.replace(/\s*(para\s+|pra\s+)?(amanh[ãa]|hoje|semana que vem)\s*$/i, '').trim();
+        const today = !inDays && !/semana que vem|depois/i.test(title);
+        title = title.replace(/\s*(para\s+|pra\s+)?(hoje|semana que vem)\s*$/i, '').trim();
         const category = /estud|prova|ler|aula|curso|li[cç][aã]o|dever|trabalho escolar|revis/i.test(title) ? 'Estudo'
           : /casa|limpar|lavar|cozinh|comprar|mercado|arrumar|louça|roupa/i.test(title) ? 'Casa'
           : /academia|treino|m[eé]dico|amig|fam[ií]l|m[aã]e|pai|anivers/i.test(title) ? 'Pessoal' : 'Trabalho';
         if (title.length < 2) return p('Qual é a tarefa? Ex.: "adicionar tarefa revisar o projeto".');
-        const t = V.tasksApi.add({ title: capitalize(title), category, priority, duration, today, period });
-        return p(`Anotado! <b>${escapeHtml(t.title)}</b> (${{ high: 'alta', medium: 'média', low: 'baixa' }[priority]} prioridade, ${category}, ${duration} min${today ? ', hoje' : ''}${period ? ', ' + { manha: 'de manhã', tarde: 'à tarde', noite: 'à noite' }[period] : ''}).`) + p('<small>Quando tiver várias, diga "organize meu dia" que eu divido entre manhã, tarde e noite.</small>');
+        const t = V.tasksApi.add({ title: capitalize(title), category, priority, duration, today, period, inDays });
+        return p(`Anotado! <b>${escapeHtml(t.title)}</b> (${{ high: 'alta', medium: 'média', low: 'baixa' }[priority]} prioridade, ${category}, ${duration} min${today ? ', hoje' : ['', ', para amanhã', ', para depois de amanhã'][inDays]}${period ? ', ' + { manha: 'de manhã', tarde: 'à tarde', noite: 'à noite' }[period] : ''}).`) + p('<small>Quando tiver várias, diga "organize meu dia" que eu divido entre manhã, tarde e noite.</small>');
       }
     },
     {
@@ -413,9 +493,9 @@
       name: 'porcentagem',
       test: (n) => /\d\s*%\s*(de|do|da)\s*\d/.test(n) || /quanto (por cento|%)/.test(n),
       run: (n) => {
-        let m = n.match(/(\d+(?:[.,]\d+)?)\s*%\s*(?:de|do|da)\s*(\d+(?:[.,]\d+)?)/);
+        let m = n.match(/(\d[\d.]*(?:,\d+)?)\s*%\s*(?:de|do|da)\s*(\d[\d.]*(?:,\d+)?)/);
         if (m) { const a = V.parseNum(m[1]), b = V.parseNum(m[2]); return p(`${fmt(a)}% de ${fmt(b)} = <b>${fmt(a * b / 100)}</b>`); }
-        m = n.match(/(\d+(?:[.,]\d+)?)\s*(?:e|sao|representa)\s*quanto (?:por cento|%)\s*(?:de|do|da)\s*(\d+(?:[.,]\d+)?)/);
+        m = n.match(/(\d[\d.]*(?:,\d+)?)\s*(?:e|sao|representa)\s*quanto (?:por cento|%)\s*(?:de|do|da)\s*(\d[\d.]*(?:,\d+)?)/);
         if (m) { const a = V.parseNum(m[1]), b = V.parseNum(m[2]); return p(`${fmt(a)} é <b>${fmt(a / b * 100, 2)}%</b> de ${fmt(b)}`); }
         return p('Ex.: "20% de 250" ou "30 é quanto por cento de 120".');
       }
@@ -423,11 +503,11 @@
     {
       name: 'conversao',
       test: (n) => {
-        const m = n.match(/(-?\d+(?:[.,]\d+)?)\s*([a-z°²³/]+(?:\/h)?)\s+(?:em|para|pra|to|=)\s+([a-z°²³/]+)/);
+        const m = n.match(CONVERT_RE);
         return !!(m && V.UNIT_ALIASES[m[2]] && V.UNIT_ALIASES[m[3]]);
       },
       run: (n) => {
-        const m = n.match(/(-?\d+(?:[.,]\d+)?)\s*([a-z°²³/]+(?:\/h)?)\s+(?:em|para|pra|to|=)\s+([a-z°²³/]+)/);
+        const m = n.match(CONVERT_RE);
         const v = V.parseNum(m[1]), from = V.UNIT_ALIASES[m[2]], to = V.UNIT_ALIASES[m[3]];
         try { return p(`${fmt(v)} ${V.UNITS[from].label} = <b>${fmt(V.convert(v, from, to), 4)} ${V.UNITS[to].label}</b>`); }
         catch (err) { return p(err.message + '.'); }
@@ -436,12 +516,13 @@
     {
       name: 'conta',
       test: (n, text) => {
-        const t = text.replace(/^(quanto (é|e|da|dá)|calcule|calcula|resolva|resultado de|conta:?)\s*/i, '').replace(/[?=]+\s*$/, '').trim();
+        const t = mathText(text);
         return /\d/.test(t) && (/[-+*/^%x×÷()!²³]/.test(t) || /raiz|sqrt|sen|cos|tan|log/.test(normalize(t))) && /^[\d\s.,+\-*/^%()x×÷√!²³a-zçãéíõ]+$/i.test(t);
       },
       run: (n, text) => {
-        const t = text.replace(/^(quanto (é|e|da|dá)|calcule|calcula|resolva|resultado de|conta:?)\s*/i, '').replace(/[?=]+\s*$/, '').trim();
-        try { return p(`${escapeHtml(t)} = <b>${fmt(V.evaluate(t))}</b>`); } catch (err) { return null; }
+        const t = mathText(text);
+        try { return p(`${escapeHtml(t)} = <b>${fmt(V.evaluate(t))}</b>`); }
+        catch (err) { return err.message === 'Divisão por zero' ? p('Não dá para dividir por zero. 😅') : null; }
       }
     },
 
@@ -459,7 +540,9 @@
         if (!d) return p('Não entendi a data. Ex.: "quantos dias até 25/12" ou "até o natal".');
         const days = V.daysBetween(new Date(), d.date);
         if (days === 0) return p('É hoje! 🎉');
-        return p(days > 0 ? `Faltam <b>${days} dias</b> para ${V.fmtDate(d.date)} (cerca de ${fmt(days / 7, 1)} semanas).` : `Já passaram <b>${-days} dias</b> desde ${V.fmtDate(d.date)}.`);
+        if (days === 1) return p(`Falta <b>1 dia</b>: é amanhã, ${V.fmtDate(d.date)}.`);
+        if (days === -1) return p(`Foi ontem, ${V.fmtDate(d.date)}.`);
+        return p(days > 0 ? `Faltam <b>${days} dias</b> para ${V.fmtDate(d.date)}${days >= 14 ? ` (cerca de ${fmt(days / 7, 1)} semanas)` : ''}.` : `Já passaram <b>${-days} dias</b> desde ${V.fmtDate(d.date)}.`);
       }
     },
     {
@@ -578,7 +661,7 @@
     },
     {
       name: 'texto-longo',
-      test: (n, text) => text.length > 280,
+      test: (n, text) => text.length > 280 && !V.ai?.personal(), // com a IA ligada, quem responde é ela
       run: (n, text) => {
         const s = V.textStats(text);
         return p('Que texto grande! Aqui vai um resumo:') + p(escapeHtml(V.summarize(text, 3))) +
@@ -664,5 +747,5 @@
     'conte uma piada', 'frase motivacional', 'sorteie entre pizza, sushi e hambúrguer', 'gere uma senha', 'timer de 5 minutos', '30 °c em fahrenheit', 'modo escuro'];
 
   const memoryFacts = { get: () => facts.slice(), set: (f) => { facts = f; saveFacts(); } };
-  Object.assign(V, { think, SKILLS, EXAMPLES, brainCtx: ctx, memoryFacts });
+  Object.assign(V, { think, whenLabel, SKILLS, EXAMPLES, brainCtx: ctx, memoryFacts });
 })();

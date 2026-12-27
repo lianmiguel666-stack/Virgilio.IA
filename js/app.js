@@ -89,7 +89,10 @@
     $('#telegramLink').href = share.toString();
 
     $('#updateButton').addEventListener('click', () => {
-      addMessage('ai', p('<b>Novidades da versão 6.0</b>') + list([
+      addMessage('ai', p('<b>Novidades da versão 6.1</b>') + list([
+        'Lembretes entendem "amanhã às 9h", "às 3 da tarde" e "em 1 hora e meia"',
+        'Contas faladas, como "2 mais 2", números como 1.000 e descontos como "200 - 10%"',
+        'O "Foco de hoje" recomeça todo dia e o que você passou para amanhã aparece no dia certo',
         'IA de verdade: ligue o servidor da pasta <b>servidor/</b> e eu respondo o que as regras não sabem',
         'Modelos de negócio: atendo por uma loja, um estúdio ou uma central de TI usando só os documentos dela',
         'Botão de atendimento para colocar em qualquer site (pasta <b>widget/</b>)',
@@ -107,7 +110,29 @@
   const PRIORITY_LABEL = { high: 'Alta', medium: 'Média', low: 'Baixa' };
   let tasks = store.get(STORAGE.tasks, []);
   let currentFilter = 'all';
-  const saveTasks = () => store.set(STORAGE.tasks, tasks);
+  function saveTasks() {
+    if (!store.set(STORAGE.tasks, tasks)) toast('A memória do navegador está cheia ou bloqueada: a mudança não foi salva');
+  }
+
+  // Virada do dia: o que foi feito ontem sai do "Hoje" e o que ficou para hoje entra
+  const dayKey = (time = Date.now(), plus = 0) => { const d = new Date(time); d.setDate(d.getDate() + plus); return d.toLocaleDateString('sv'); };
+  let lastDay = '';
+  function rollDay() {
+    const now = dayKey();
+    if (now === lastDay) return false;
+    lastDay = now;
+    let changed = false;
+    tasks.forEach((t) => {
+      if (t.status === 'done' && t.today && dayKey(t.doneAt || t.createdAt) < now) { t.today = false; changed = true; }
+      if (t.day && t.day <= now) { if (t.status !== 'done') t.today = true; delete t.day; changed = true; }
+    });
+    if (changed) saveTasks();
+    return changed;
+  }
+  function setStatus(t, status) {
+    t.status = status;
+    if (status === 'done') t.doneAt = Date.now(); else delete t.doneAt;
+  }
 
   function sortedTasks(arr) {
     const mode = $('#sortTasks').value;
@@ -121,8 +146,9 @@
 
   // API usada pelo chat (brain.js)
   V.tasksApi = {
-    add({ title, category = 'Trabalho', priority = 'medium', duration = 25, today = true, period = '' }) {
+    add({ title, category = 'Trabalho', priority = 'medium', duration = 25, today = true, period = '', inDays = 0 }) {
       const task = { id: uid(), title: title.trim().slice(0, 90), category, priority, duration: Number(duration), today, period, status: 'open', createdAt: Date.now() };
+      if (inDays && !today) task.day = dayKey(Date.now(), inDays);
       tasks.push(task); saveTasks(); renderTasks();
       return task;
     },
@@ -136,8 +162,9 @@
         || pool.find((t) => q.split(/\s+/).filter((w) => w.length > 3).some((w) => normalize(t.title).includes(w)));
     },
     setToday(id, today) { const t = tasks.find((x) => x.id === id); if (t) { t.today = today; saveTasks(); renderTasks(); } },
+    setTomorrow(id) { const t = tasks.find((x) => x.id === id); if (t) { t.today = false; t.day = dayKey(Date.now(), 1); saveTasks(); renderTasks(); } },
     setPeriod(id, period) { const t = tasks.find((x) => x.id === id); if (t) { t.period = period; saveTasks(); renderTasks(); } },
-    setStatus(id, status) { const t = tasks.find((x) => x.id === id); if (t) { t.status = status; saveTasks(); renderTasks(); } },
+    setStatus(id, status) { const t = tasks.find((x) => x.id === id); if (t) { setStatus(t, status); saveTasks(); renderTasks(); } },
     remove(id) { tasks = tasks.filter((t) => t.id !== id); saveTasks(); renderTasks(); },
     best() {
       return tasks.filter((t) => t.status !== 'done').sort((a, b) => (b.status === 'doing') - (a.status === 'doing')
@@ -201,6 +228,7 @@
     $('#openTaskButton').addEventListener('click', open);
     $('#emptyAddButton').addEventListener('click', open);
     $('#planDayButton')?.addEventListener('click', () => V.app.sendToChat('organize meu dia'));
+    $('.close-button', dialog).addEventListener('click', () => dialog.close('cancel'));
     dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close('cancel'); });
 
     form.addEventListener('submit', (e) => {
@@ -217,7 +245,7 @@
       const id = btn.closest('.task-item').dataset.id;
       const task = tasks.find((t) => t.id === id);
       if (!task) return;
-      if (btn.dataset.action === 'toggle') task.status = task.status === 'done' ? 'open' : 'done';
+      if (btn.dataset.action === 'toggle') setStatus(task, task.status === 'done' ? 'open' : 'done');
       if (btn.dataset.action === 'doing') task.status = task.status === 'doing' ? 'open' : 'doing';
       if (btn.dataset.action === 'delete') { tasks = tasks.filter((t) => t.id !== id); toast('Tarefa excluída'); }
       saveTasks(); renderTasks();
@@ -247,13 +275,17 @@
       toast(n === 1 ? '1 tarefa concluída removida' : n + ' tarefas concluídas removidas');
     });
 
+    rollDay();
     renderTasks();
+    setInterval(() => { if (rollDay()) renderTasks(); }, 60000);
   }
 
   /* =========================================================
      Modo foco
      ========================================================= */
-  const focus = { total: 25 * 60, left: 25 * 60, timer: null };
+  // conta pelo relógio: aba em segundo plano e computador dormindo não atrasam
+  const focus = { total: 25 * 60, left: 25 * 60, timer: null, endAt: 0 };
+  const focusLeft = () => Math.max(0, Math.ceil((focus.endAt - Date.now()) / 1000));
   function renderFocus() {
     const m = String(Math.floor(focus.left / 60)).padStart(2, '0');
     const s = String(focus.left % 60).padStart(2, '0');
@@ -264,8 +296,9 @@
   }
   function startFocus() {
     if (focus.timer) return;
+    focus.endAt = Date.now() + focus.left * 1000;
     focus.timer = setInterval(() => {
-      focus.left--;
+      focus.left = focusLeft();
       if (focus.left <= 0) {
         clearInterval(focus.timer); focus.timer = null; focus.left = focus.total;
         notify('Bloco de foco concluído!', 'Faça uma pausa de 5 minutos.');
@@ -275,7 +308,7 @@
     }, 1000);
     renderFocus();
   }
-  function stopFocus() { if (focus.timer) { clearInterval(focus.timer); focus.timer = null; renderFocus(); } }
+  function stopFocus() { if (focus.timer) { clearInterval(focus.timer); focus.timer = null; focus.left = focusLeft() || focus.total; renderFocus(); } }
 
   /* =========================================================
      Lembretes (com notificação do navegador)
@@ -304,7 +337,8 @@
 
   function armReminder(r) {
     const ms = r.at - Date.now();
-    reminderTimers[r.id] = setTimeout(() => fireReminder(r.id), Math.max(0, Math.min(ms, 2147483000)));
+    const LONGEST = 2147483000; // limite do setTimeout (uns 24 dias): depois disso, arma de novo
+    reminderTimers[r.id] = setTimeout(() => (ms > LONGEST ? armReminder(r) : fireReminder(r.id)), Math.max(0, Math.min(ms, LONGEST)));
   }
 
   function fireReminder(id) {
@@ -327,7 +361,7 @@
     const box = $('#reminderList');
     const sorted = [...reminders].sort((a, b) => a.at - b.at);
     box.hidden = !sorted.length;
-    box.innerHTML = sorted.map((r) => `<span class="reminder-chip" title="${escapeHtml(r.text)}">⏰ ${new Date(r.at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} · ${escapeHtml(r.text.length > 26 ? r.text.slice(0, 24) + '…' : r.text)}<button type="button" data-cancel="${r.id}" aria-label="Cancelar lembrete">×</button></span>`).join('');
+    box.innerHTML = sorted.map((r) => `<span class="reminder-chip" title="${escapeHtml(r.text)}">⏰ ${V.whenLabel(r.at).day}${V.whenLabel(r.at).hour} · ${escapeHtml(r.text.length > 26 ? r.text.slice(0, 24) + '…' : r.text)}<button type="button" data-cancel="${r.id}" aria-label="Cancelar lembrete">×</button></span>`).join('');
   }
 
   function initReminders() {
@@ -491,10 +525,25 @@
      Chat
      ========================================================= */
   let chatHistory = store.get(STORAGE.chat, []);
+  // Imagens são pesadas e enchiam a memória do navegador: só as últimas ficam salvas
+  const dropImage = (m) => ({ ...m, html: m.html.replace(/<img src="data:[^>]*>(<div class="bubble-actions">.*?<\/div>)?/g, '<p><small>(imagem antiga, não guardada)</small></p>') });
+  function saveChat() {
+    for (const limit of [2500000, 0]) { // o navegador guarda uns 5 milhões de caracteres para o site todo
+      let used = 0;
+      chatHistory = chatHistory.reduceRight((all, m) => {
+        const image = m.html.includes('src="data:');
+        if (image) used += m.html.length;
+        all.unshift(!image || used <= limit ? m : dropImage(m));
+        return all;
+      }, []);
+      if (store.set(STORAGE.chat, chatHistory)) return;
+    }
+  }
   const bardFace = V.bard ? V.bard.avatarDataUrl() : '';
   let sentHistory = [];
   let histIndex = -1;
   let busy = false;
+  let chatRound = 0; // muda quando a conversa é limpa
 
   function addMessage(role, html, save = true) {
     const win = $('#chatWindow');
@@ -509,7 +558,7 @@
     if (save) {
       chatHistory.push({ role, html, time });
       chatHistory = chatHistory.slice(-60);
-      store.set(STORAGE.chat, chatHistory);
+      saveChat();
     }
     return el;
   }
@@ -540,11 +589,13 @@
     const typing = addMessage('ai', '<span class="typing"><span></span><span></span><span></span></span>', false);
     V.bard?.set('think');
     const started = Date.now();
+    const round = chatRound;
     let reply;
     try { reply = await V.think(text); } catch (err) { console.error(err); reply = p('Ops, algo deu errado aqui. Tenta de novo?'); }
     const wait = Math.max(0, 350 + Math.random() * 350 - (Date.now() - started));
     setTimeout(() => {
       typing.remove();
+      if (round !== chatRound) { busy = false; V.bard?.set('idle'); return; }
       addMessage('ai', reply);
       // se a resposta não mudou o estado do bardo (ex.: música), ele "fala"
       const st = $('#assistantBard')?.getAttribute('data-state');
@@ -564,10 +615,10 @@
 
     $('#chatForm').addEventListener('submit', (e) => { e.preventDefault(); sendToChat(input.value); });
     $$('.suggestion').forEach((b) => b.addEventListener('click', () => sendToChat(b.dataset.prompt)));
-    $('#clearChat').addEventListener('click', () => { chatHistory = []; store.set(STORAGE.chat, []); V.ai?.forget(); renderChatHistory(); toast('Conversa limpa'); });
+    $('#clearChat').addEventListener('click', () => { chatHistory = []; chatRound++; store.set(STORAGE.chat, []); V.ai?.forget(); if (V.dialog) V.dialog.ctx.expect = null; renderChatHistory(); toast('Conversa limpa'); });
     $('#exportChat').addEventListener('click', () => {
       const tmp = document.createElement('div');
-      const lines = chatHistory.map((m) => { tmp.innerHTML = m.html; $$('.bubble-actions', tmp).forEach((x) => x.remove()); return `[${m.time}] ${m.role === 'ai' ? 'virgilio.ia' : (settings.name || 'Você')}: ${tmp.innerText.trim()}`; });
+      const lines = chatHistory.map((m) => { tmp.innerHTML = m.html.replace(/<\/(p|li|pre|blockquote)>|<br>/g, '$&\n'); $$('.bubble-actions', tmp).forEach((x) => x.remove()); return `[${m.time}] ${m.role === 'ai' ? 'virgilio.ia' : (settings.name || 'Você')}: ${tmp.textContent.trim()}`; });
       downloadFile('conversa-virgilio.txt', lines.join('\n\n'));
     });
 

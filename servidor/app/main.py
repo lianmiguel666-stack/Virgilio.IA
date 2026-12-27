@@ -7,8 +7,9 @@ from collections import defaultdict, deque
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -44,18 +45,22 @@ class Limite:
             fila.popleft()
         if len(fila) >= self.por_minuto:
             raise HTTPException(429, "Muitas mensagens seguidas. Espere um minuto.")
+        fila.append(agora)
+
+    def tem_ia_hoje(self) -> bool:
+        """O limite do dia protege o gasto com a IA; os documentos continuam respondendo."""
         hoje = time.strftime("%Y-%m-%d")
         if hoje != self.dia:
             self.dia, self.total = hoje, 0
         if self.total >= self.por_dia:
-            raise HTTPException(429, "O limite de mensagens de hoje acabou.")
-        fila.append(agora)
+            return False
         self.total += 1
+        return True
 
 
 def preparar(mensagens: list[Mensagem]) -> list[dict]:
     """A conversa enviada à IA começa e termina com a pessoa."""
-    conversa = [m.model_dump() for m in mensagens]
+    conversa = [m.model_dump() for m in mensagens[:-1] if m.content.strip()] + [mensagens[-1].model_dump()]
     while conversa and conversa[0]["role"] != "user":
         conversa.pop(0)
     if not conversa or conversa[-1]["role"] != "user" or not conversa[-1]["content"].strip():
@@ -71,9 +76,14 @@ def criar_app(config: Config | None = None, cliente=None) -> FastAPI:
     modelos = carregar(config.pasta_modelos)
     limite = Limite(config.limite_minuto, config.limite_dia)
 
-    app = FastAPI(title="Virgílio", version="6.0")
+    app = FastAPI(title="Virgílio", version="6.1")
     app.add_middleware(CORSMiddleware, allow_origins=config.origens,
                        allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
+
+    @app.exception_handler(RequestValidationError)
+    async def pedido_invalido(_: Request, __: RequestValidationError):
+        # não devolve o texto recebido: um emoji cortado ao meio derrubava a resposta
+        return JSONResponse({"detail": "Mensagem inválida ou longa demais."}, 422)
 
     @app.get("/api/saude")
     def saude():
@@ -92,7 +102,10 @@ def criar_app(config: Config | None = None, cliente=None) -> FastAPI:
                 raise HTTPException(404, "Esse modelo não existe.")
         historico = preparar(pedido.mensagens)
         limite.checar(request.client.host if request.client else "?")
-        r = await responder(cliente, config.ia_modelo, modelo, historico)
+        com_ia = cliente is not None and limite.tem_ia_hoje()
+        if cliente is not None and not com_ia and modelo is None:
+            raise HTTPException(429, "O limite de mensagens de hoje acabou.")
+        r = await responder(cliente if com_ia else None, config.ia_modelo, modelo, historico)
         r["whatsapp"] = modelo.whatsapp if modelo else ""
         return r
 
