@@ -187,7 +187,7 @@
         '🧠 <b>Memória:</b> "meu nome é ...", "lembre que minha cor favorita é azul", "o que você sabe sobre mim"',
         '✍️ <b>Textos:</b> "resuma: (texto)", "conte as palavras: (texto)", "maiúsculas: (texto)"',
         '🎲 <b>Diversão:</b> "conte uma piada", "frase motivacional", "curiosidade", "jogue um dado", "cara ou coroa", "sorteie entre A, B e C", "gere uma senha"',
-        '🧩 <b>Extensões:</b> "toque uma música", "conte uma história sobre dragões", "faça um poema sobre o mar", "nota: ...", "traduza para inglês: bom dia", "100 dólares em reais". Ligue e desligue no botão 🧩',
+        '🧩 <b>Extensões:</b> "toque uma música", "conte uma história sobre dragões", "faça um poema sobre o mar", "nota: ...", "traduza para inglês: bom dia", "100 dólares em reais". Ligue e desligue em Menu → Extensões.',
         '⚙️ <b>Ajustes:</b> "modo escuro", "ative a voz" (eu leio as respostas em voz alta) e o botão 🎤 para falar comigo'
       ])
     },
@@ -736,7 +736,7 @@
     ctx.lastSkill = 'fallback';
     if (offHint) {
       const ext = V.extensions.list.find((e) => e.id === offHint);
-      return p(`Isso faz parte da extensão ${ext.icon} <b>${ext.name}</b>, que está desligada. Diga "ligar extensão ${normalize(ext.name).split(' ')[0]}" ou use o botão 🧩.`);
+      return p(`Isso faz parte da extensão ${ext.icon} <b>${ext.name}</b>, que está desligada. Diga "ligar extensão ${normalize(ext.name).split(' ')[0]}" ou abra Menu → Extensões.`);
     }
     return fallback(n, text);
   }

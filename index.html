@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f2f6fc">
+  <meta name="theme-color" content="#ffffff">
   <title>virgilio.ia | Assistente de tarefas</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <meta name="description" content="virgilio.ia: assistente pessoal que organiza tarefas, cria scripts, gera imagens, faz contas e pesquisa, direto no navegador.">
-  <link rel="stylesheet" href="css/style.css?v=6.1">
+  <link rel="stylesheet" href="css/style.css?v=6.2">
   <script>
     // aplica o tema salvo antes de desenhar a página (evita piscar)
     try { const t = (JSON.parse(localStorage.getItem('virgilio.settings')) || {}).theme; if (t === 'dark' || ((!t || t === 'auto') && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.dataset.theme = 'dark'; } catch (e) {}
@@ -31,260 +31,241 @@
     </div>
   </div>
 
-  <div class="app-shell">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-tasks" viewBox="0 0 24 24"><path d="M4 6.5l1.5 1.5L8 5M4 13l1.5 1.5L8 11.5M4 19.5L5.500 21 8 18M12 7h8M12 13h8M12 19.500h8"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+    <symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.500"/><path d="M8.500 7.500h7M8.500 12h.01M12 12h.01M15.500 12h.01M8.500 16.500h.01M12 16.500h.01M15.500 16.500h.01"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.500"/><path d="M4 17l5-5 4 4 3-3 4.500 4M15.500 9h.01"/></symbol>
+    <symbol id="i-puzzle" viewBox="0 0 24 24"><path d="M9 5a2 2 0 1 1 4 0v1h5v5h-1a2 2 0 1 0 0 4h1v5H4V6h5z"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.500l2.500 5.500 6 .700-4.400 4 1.200 5.900-5.300-3-5.300 3 1.200-5.900-4.400-4 6-.700z"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M21 4L3 11l6 2.500L11.500 20z M21 4L9 13.500"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.500 2M9.500 2.500h5"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400"/></symbol>
+  </svg>
+
+  <div class="app">
     <header class="topbar">
       <a class="brand" href="#">
         <span class="brand-mark"><span></span><span></span><span></span></span>
         <span>virgilio<span class="accent">.ia</span></span>
       </a>
       <div class="topbar-actions">
-        <div class="date-pill"><span class="pulse-dot"></span><span id="todayLabel">Hoje</span></div>
-        <div class="date-pill weather-pill" id="weatherPill" hidden></div>
-        <a class="telegram-link" id="telegramLink" href="https://t.me/share/url" target="_blank" rel="noopener" aria-label="Compartilhar no Telegram">Telegram</a>
-        <button class="icon-button ext-button" id="extButton" type="button" title="Extensões">🧩<span class="ext-badge" id="extCount">0</span></button>
-        <button class="icon-button" id="themeButton" type="button" title="Modo escuro">🌙</button>
-        <button class="avatar" id="avatarButton" type="button" title="O que o virgilio.ia sabe sobre você">?</button>
+        <div class="weather-pill" id="weatherPill" hidden></div>
+        <button class="top-button" id="sideButton" type="button" aria-controls="side"><svg class="i" aria-hidden="true"><use href="#i-tasks"/></svg><span>Tarefas</span><b id="openCount" hidden></b></button>
+        <button class="top-button" id="menuButton" type="button" aria-haspopup="dialog"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg><span>Menu</span></button>
       </div>
     </header>
 
-    <main class="dashboard">
-      <section class="welcome-row">
-        <div class="welcome-main">
-          <div class="bard-wrap hero-bard" id="heroBard" title="Virgílio, o bardo"><span class="hero-tip" id="heroTip">Olá!</span></div>
-          <div>
-            <p class="eyebrow" id="dateLabel">hoje</p>
-            <h1><span id="greeting">Olá</span><span id="userName"></span><span class="accent">.</span></h1>
-            <p class="subtitle" id="heroSubtitle">Converse com o Virgílio, organize o dia e crie coisas.</p>
-            <div class="hero-chips">
-              <button type="button" data-hero-send="o que você sabe do GTA 6">🎮 GTA 6</button>
-              <button type="button" data-hero-send="crie um jogo de adivinhação em python">🐍 Programa em Python</button>
-              <button type="button" data-hero-send="crie uma agenda de contatos em php">🐘 Programa em PHP</button>
-              <button type="button" data-hero-send="crie um servidor api em javascript">⚡ API em JavaScript</button>
-              <button type="button" data-hero-send="conte uma história sobre dragões">📜 História</button>
-            </div>
-          </div>
-        </div>
-        <button class="primary-button" id="openTaskButton" type="button"><span class="plus-icon">+</span> Nova tarefa</button>
+    <main class="assistant-panel" id="chatPanel">
+      <section class="hero" id="hero">
+        <div class="bard-wrap hero-bard" id="heroBard" title="Clique no Virgílio para ouvir uma canção"></div>
+        <h1><span id="greeting">Olá</span><span id="userName"></span></h1>
+        <p id="heroSubtitle"></p>
       </section>
-
-      <section class="update-banner" aria-label="Atualização do virgilio.ia">
-        <div>
-          <span class="section-kicker">Atualização</span>
-          <strong>Versão 6.1</strong>
-          <p>Lembretes, contas e tarefas do dia mais espertos.</p>
-        </div>
-        <button class="ghost-button" id="updateButton" type="button">Ver novidades</button>
-      </section>
-
-      <section class="stats-grid" aria-label="Resumo do dia">
-        <article class="stat-card stat-focus">
-          <div class="stat-top"><span class="stat-label">Foco de hoje</span><span class="stat-icon">◒</span></div>
-          <strong id="focusCount">0<span>/0</span></strong>
-          <div class="progress-line"><span id="focusProgress"></span></div>
-          <p id="focusCaption">Comece adicionando uma tarefa</p>
-        </article>
-        <article class="stat-card">
-          <div class="stat-top"><span class="stat-label">Em andamento</span><span class="stat-icon orange">↗</span></div>
-          <strong id="doingCount">0</strong>
-          <p>tarefas pedindo atenção</p>
-        </article>
-        <article class="stat-card">
-          <div class="stat-top"><span class="stat-label">Concluídas</span><span class="stat-icon green">✓</span></div>
-          <strong id="doneCount">0</strong>
-          <p>no total</p>
-        </article>
-      </section>
-
-      <section class="lab-panel panel" aria-labelledby="labTitle">
-        <div class="panel-heading lab-heading">
-          <div>
-            <span class="section-kicker">Ferramentas para destravar</span>
-            <h2 id="labTitle">Laboratório de trabalhos</h2>
-          </div>
-          <span class="lab-status"><i></i> cálculos locais</span>
-        </div>
-        <div class="lab-tabs" role="tablist" aria-label="Ferramentas do laboratório">
-          <button class="lab-tab active" data-lab="math" role="tab" aria-selected="true" type="button">Matemática</button>
-          <button class="lab-tab" data-lab="convert" role="tab" aria-selected="false" type="button">Conversor</button>
-          <button class="lab-tab" data-lab="code" role="tab" aria-selected="false" type="button">Desenvolvimento</button>
-          <button class="lab-tab" data-lab="image" role="tab" aria-selected="false" type="button">Imagens</button>
-        </div>
-        <div class="lab-body">
-          <div class="lab-view active" id="mathView" data-view="math" role="tabpanel">
-            <div class="tool-intro"><strong>Calculadora rápida</strong><span>Operações, potência, raiz, fatorial, equações (ex.: 2x + 3 = 11), porcentagem e regra de três.</span></div>
-            <div class="math-tools">
-              <form class="tool-box" id="calculatorForm">
-                <label for="calculatorInput">Expressão</label>
-                <div class="tool-input-row"><input id="calculatorInput" placeholder="Ex.: (18 * 4) + 12 / 2 ou x² - 5x + 6 = 0" autocomplete="off"><button class="small-button" type="submit">Calcular</button></div>
-                <output id="calculatorResult" class="tool-result">Resultado aparecerá aqui</output>
-              </form>
-              <form class="tool-box" id="percentageForm">
-                <label for="percentageValue">Porcentagem</label>
-                <div class="compact-fields"><input id="percentageValue" type="number" step="any" placeholder="20"><span>% de</span><input id="percentageBase" type="number" step="any" placeholder="250"><button class="small-button" type="submit">=</button></div>
-                <output id="percentageResult" class="tool-result">Resultado aparecerá aqui</output>
-              </form>
-              <form class="tool-box" id="ruleForm">
-                <label for="ruleA">Regra de três</label>
-                <div class="compact-fields"><input id="ruleA" type="number" step="any" placeholder="A"><span>→</span><input id="ruleB" type="number" step="any" placeholder="B"><span>→</span><input id="ruleC" type="number" step="any" placeholder="C"><button class="small-button" type="submit">=</button></div>
-                <output id="ruleResult" class="tool-result">A : B = C : ?</output>
-              </form>
-            </div>
-          </div>
-          <div class="lab-view" id="convertView" data-view="convert" role="tabpanel">
-            <div class="tool-intro"><strong>Conversor de unidades</strong><span>Comprimento, massa, volume, tempo, dados, velocidade, área e temperatura.</span></div>
-            <form class="converter-box" id="converterForm">
-              <input id="convertValue" type="number" step="any" placeholder="Valor" required>
-              <select id="convertFrom" aria-label="Unidade de origem"></select>
-              <button class="icon-button" id="swapUnits" type="button" title="Inverter unidades">⇄</button>
-              <select id="convertTo" aria-label="Unidade de destino"></select>
-              <button class="small-button" type="submit">Converter</button>
-            </form>
-            <output id="converterResult" class="tool-result converter-result">O resultado aparecerá aqui</output>
-          </div>
-          <div class="lab-view" id="codeView" data-view="code" role="tabpanel">
-            <div class="tool-intro"><strong>Gerador de estrutura</strong><span>Escolha o tipo e o modelo. Ou peça no chat: "crie um jogo da velha em HTML".</span></div>
-            <div class="code-tools">
-              <select id="codeType" aria-label="Tipo de arquivo"><option value="html">HTML</option><option value="css">CSS</option><option value="js">JavaScript</option><option value="py">Python</option><option value="php">PHP</option></select>
-              <select id="codeTemplate" aria-label="Modelo"></select>
-              <input id="codeName" placeholder="Nome do projeto" value="meu-projeto">
-              <button class="small-button" id="generateCode" type="button">Gerar estrutura</button>
-            </div>
-            <div class="code-actions" id="codeActions" hidden>
-              <button class="ghost-button small" id="copyCode" type="button">Copiar</button>
-              <button class="ghost-button small" id="downloadCode" type="button">Baixar arquivo</button>
-              <button class="ghost-button small" id="previewCode" type="button">Testar</button>
-            </div>
-            <div class="code-head lab-code-head"><span id="codeLangBadge">Código</span></div>
-            <pre class="code-output"><code id="codeOutput">// Escolha as opções acima e clique em "Gerar estrutura".</code></pre>
-          </div>
-          <div class="lab-view" id="imageView" data-view="image" role="tabpanel">
-            <div class="tool-intro"><strong>Gerador de imagens</strong><span>Transforme ideias em uma composição visual. A mesma descrição sempre gera a mesma arte.</span></div>
-            <div class="image-generator">
-              <div class="image-controls">
-                <input id="imagePrompt" type="text" placeholder="Descreva a imagem que você quer criar" value="Ideia criativa para revisão de projeto">
-                <select id="imageStyle" aria-label="Estilo da imagem">
-                  <option value="abstrato">Abstrato</option>
-                  <option value="paisagem">Paisagem</option>
-                  <option value="tecnologia">Tecnologia</option>
-                  <option value="minimalista">Minimalista</option>
-                </select>
-                <button class="small-button" id="generateImage" type="button">Gerar</button>
-              </div>
-              <div class="image-preview-wrap">
-                <img id="imagePreview" alt="Preview da imagem gerada" hidden>
-                <p id="imageCaption">Uma nova visualização aparecerá aqui.</p>
-                <button class="ghost-button small" id="downloadImage" type="button" hidden>Baixar PNG</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="apps-panel panel" aria-labelledby="appsTitle">
-        <div class="panel-heading apps-heading">
-          <div><span class="section-kicker">Acesso rápido</span><h2 id="appsTitle">Aplicativos para trabalhar</h2></div>
-          <span class="apps-note">abre em uma nova aba</span>
-        </div>
-        <div class="app-links">
-          <a class="app-link" href="https://drive.google.com" target="_blank" rel="noopener"><span class="app-mark drive">D</span><span><strong>Drive</strong><small>Arquivos</small></span><b>↗</b></a>
-          <a class="app-link" href="https://docs.google.com" target="_blank" rel="noopener"><span class="app-mark docs">D</span><span><strong>Docs</strong><small>Textos</small></span><b>↗</b></a>
-          <a class="app-link" href="https://sheets.google.com" target="_blank" rel="noopener"><span class="app-mark sheets">S</span><span><strong>Sheets</strong><small>Planilhas</small></span><b>↗</b></a>
-          <a class="app-link" href="https://github.com" target="_blank" rel="noopener"><span class="app-mark github">⌘</span><span><strong>GitHub</strong><small>Código</small></span><b>↗</b></a>
-          <a class="app-link" href="https://www.canva.com" target="_blank" rel="noopener"><span class="app-mark canva">C</span><span><strong>Canva</strong><small>Design</small></span><b>↗</b></a>
-          <a class="app-link" href="https://mail.google.com" target="_blank" rel="noopener"><span class="app-mark mail">@</span><span><strong>E-mail</strong><small>Mensagens</small></span><b>↗</b></a>
-        </div>
-      </section>
-
-      <div class="content-grid">
-        <div class="tasks-column">
-        <section class="tasks-panel panel">
-          <div class="panel-heading">
-            <div>
-              <span class="section-kicker">Seu espaço</span>
-              <h2>Tarefas</h2>
-            </div>
-            <div class="task-tools">
-              <div class="filter-tabs" role="tablist" aria-label="Filtrar tarefas">
-                <button class="filter active" data-filter="all" type="button">Todas</button>
-                <button class="filter" data-filter="today" type="button">Hoje</button>
-                <button class="filter" data-filter="open" type="button">Abertas</button>
-              </div>
-              <input class="task-search" id="taskSearch" type="search" placeholder="Buscar" aria-label="Buscar tarefas">
-              <select class="sort-select" id="sortTasks" aria-label="Ordenar tarefas"><option value="priority">Prioridade</option><option value="recent">Mais recentes</option><option value="duration">Duração</option></select>
-              <button class="icon-button" id="exportButton" type="button" title="Exportar tarefas">↓</button>
-              <button class="icon-button" id="clearDoneButton" type="button" title="Limpar tarefas concluídas">⌫</button>
-            </div>
-          </div>
-          <div class="focus-strip"><span><b>Seu dia</b> eu divido suas tarefas entre manhã, tarde e noite.</span><div class="focus-buttons"><button class="plan-button" id="planDayButton" type="button">🗓️ Planejar o dia</button><button id="focusButton" type="button"><span id="focusLabel">Iniciar</span> <strong id="focusTimer">25:00</strong></button></div></div>
-          <div id="taskList" class="task-list"></div>
-          <div id="emptyState" class="empty-state" hidden>
-            <div class="empty-icon">✦</div>
-            <h3>Nenhuma tarefa por aqui</h3>
-            <p>Adicione algo pequeno. Clareza costuma aparecer depois do primeiro passo.</p>
-            <button class="text-button" id="emptyAddButton" type="button">Criar primeira tarefa <span>→</span></button>
-          </div>
-        </section>
-
-        <section class="notes-panel panel" id="notesPanel" hidden aria-labelledby="notesTitle">
-          <div class="panel-heading">
-            <div><span class="section-kicker">Extensão</span><h2 id="notesTitle">Notas rápidas</h2></div>
-          </div>
-          <form class="notes-form" id="notesForm"><input id="notesInput" maxlength="300" placeholder="Escreva uma ideia e aperte Enter" autocomplete="off"><button class="small-button" type="submit">Salvar</button></form>
-          <div class="notes-list" id="notesList"></div>
-        </section>
-        </div>
-
-        <aside class="assistant-panel panel">
-          <div class="assistant-header">
-            <div class="assistant-title"><button class="bard-wrap assistant-bard" id="assistantBard" type="button" title="Clique no Virgílio para ouvir uma canção" aria-label="Virgílio, o bardo"></button><span class="bard-speech" id="bardSpeech"></span><div><span class="section-kicker">Seu bardo copiloto</span><h2>Virgílio</h2></div></div>
-            <div class="assistant-actions">
-              <button class="icon-button small" id="expandChat" type="button" title="Chat em tela cheia">⤢</button>
-              <button class="icon-button small" id="voiceButton" type="button" title="Ler respostas em voz alta">🔈</button>
-              <button class="icon-button small" id="exportChat" type="button" title="Baixar conversa">↓</button>
-              <button class="icon-button small" id="clearChat" type="button" title="Limpar conversa">⟲</button>
-              <span class="online-status"><i></i> online</span>
-            </div>
-          </div>
-          <div class="chat-window" id="chatWindow" aria-live="polite"></div>
-          <div class="reminder-list" id="reminderList" hidden></div>
-          <div class="suggestion-row">
-            <button class="suggestion" type="button" data-prompt="O que devo fazer primeiro?">O que priorizar?</button>
-            <button class="suggestion" type="button" data-prompt="Organize minhas tarefas">Organizar meu dia</button>
-            <button class="suggestion" type="button" data-prompt="Crie um jogo da velha em HTML">Criar um script</button>
-            <button class="suggestion" type="button" data-prompt="monte um plano de marketing">Plano de marketing</button>
-            <button class="suggestion" type="button" data-prompt="conte uma curiosidade">Curiosidade</button>
-            <button class="suggestion" type="button" data-prompt="ajuda">O que você faz?</button>
-          </div>
+      <div class="chat-window" id="chatWindow" aria-live="polite"></div>
+      <div class="composer">
+        <div class="reminder-list" id="reminderList" hidden></div>
+        <div class="composer-row">
+          <div class="perch"><button class="bard-wrap assistant-bard" id="assistantBard" type="button" title="Clique no Virgílio para ouvir uma canção" aria-label="Virgílio, o bardo"></button><span class="bard-speech" id="bardSpeech"></span></div>
           <form class="chat-form" id="chatForm">
-            <button class="mic-button" id="micButton" type="button" title="Falar com o virgilio.ia">🎤</button>
             <input id="chatInput" type="text" placeholder="Fale com o virgilio.ia..." autocomplete="off" aria-label="Mensagem">
-            <button type="submit" title="Enviar">↑</button>
+            <button class="mic-button" id="micButton" type="button" title="Falar com o virgilio.ia" aria-label="Falar"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg></button>
+            <button class="send-button" type="submit" title="Enviar" aria-label="Enviar"><svg class="i" aria-hidden="true"><use href="#i-send"/></svg></button>
           </form>
-          <p class="disclaimer">Funciona no seu navegador. Pesquisa, clima, tradutor, moedas e IA usam a internet.</p>
-        </aside>
+        </div>
+        <div class="suggestion-row">
+          <button class="suggestion" type="button" data-prompt="Organize minhas tarefas">Organizar meu dia</button>
+          <button class="suggestion" type="button" data-prompt="Crie um jogo da velha em HTML">Criar um jogo</button>
+          <button class="suggestion" type="button" data-prompt="ajuda">O que você faz?</button>
+        </div>
       </div>
     </main>
+
+    <div class="side-shade" id="sideShade"></div>
+    <aside class="side" id="side" aria-label="Tarefas e notas">
+      <section class="tasks-panel">
+        <div class="side-head">
+          <h2>Tarefas</h2>
+          <details class="more" id="taskMore">
+            <summary class="icon-button" title="Buscar, ordenar e exportar" aria-label="Mais opções de tarefas"><svg class="i" aria-hidden="true"><use href="#i-more"/></svg></summary>
+            <div class="more-box">
+              <input class="task-search" id="taskSearch" type="search" placeholder="Buscar" aria-label="Buscar tarefas">
+              <select class="sort-select" id="sortTasks" aria-label="Ordenar tarefas"><option value="priority">Por prioridade</option><option value="recent">Mais recentes</option><option value="duration">Por duração</option></select>
+              <button class="menu-row" id="exportButton" type="button"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Baixar a lista</button>
+              <button class="menu-row" id="clearDoneButton" type="button"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg>Limpar concluídas</button>
+              <p class="totals"><b id="doingCount">0</b> em andamento, <b id="doneCount">0</b> concluídas</p>
+            </div>
+          </details>
+          <button class="icon-button solid" id="openTaskButton" type="button" title="Nova tarefa" aria-label="Nova tarefa"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button>
+          <button class="icon-button side-close" id="sideClose" type="button" aria-label="Fechar tarefas">×</button>
+        </div>
+        <div class="day">
+          <p><span id="focusCaption">Comece adicionando uma tarefa</span><b id="focusCount">0/0</b></p>
+          <div class="progress-line"><span id="focusProgress"></span></div>
+        </div>
+        <div class="filter-tabs" aria-label="Filtrar tarefas">
+          <button class="filter active" data-filter="all" type="button">Todas</button>
+          <button class="filter" data-filter="today" type="button">Hoje</button>
+          <button class="filter" data-filter="open" type="button">Abertas</button>
+        </div>
+        <div id="taskList" class="task-list"></div>
+        <div id="emptyState" class="empty-state" hidden>
+          <h3>Nenhuma tarefa por aqui</h3>
+          <p>Adicione algo pequeno. Clareza costuma aparecer depois do primeiro passo.</p>
+          <button class="text-button" id="emptyAddButton" type="button">Criar primeira tarefa</button>
+        </div>
+      </section>
+
+      <section class="notes-panel" id="notesPanel" hidden>
+        <details>
+          <summary>Notas rápidas</summary>
+          <form class="notes-form" id="notesForm"><input id="notesInput" maxlength="300" placeholder="Escreva e aperte Enter" aria-label="Nova nota" autocomplete="off"><button class="small-button" type="submit">Salvar</button></form>
+          <div class="notes-list" id="notesList"></div>
+        </details>
+      </section>
+
+      <div class="side-foot">
+        <button class="ghost-button" id="planDayButton" type="button">Planejar o dia</button>
+        <button class="ghost-button" id="focusButton" type="button" title="Bloco de foco de 25 minutos"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg><span id="focusLabel">Foco</span> <strong id="focusTimer">25:00</strong></button>
+      </div>
+    </aside>
   </div>
+
+  <dialog id="menuDialog" class="menu-dialog" aria-labelledby="menuTitle">
+    <div class="menu-head"><h2 id="menuTitle">Menu</h2><button class="close-button" type="button" data-close aria-label="Fechar">×</button></div>
+    <h3>Ferramentas</h3>
+    <button class="menu-row" type="button" data-open-lab="math"><svg class="i" aria-hidden="true"><use href="#i-calc"/></svg>Calculadora</button>
+    <button class="menu-row" type="button" data-open-lab="convert"><svg class="i" aria-hidden="true"><use href="#i-swap"/></svg>Conversor de unidades</button>
+    <button class="menu-row" type="button" data-open-lab="code"><svg class="i" aria-hidden="true"><use href="#i-code"/></svg>Gerador de código</button>
+    <button class="menu-row" type="button" data-open-lab="image"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg>Gerador de imagens</button>
+    <h3>Conversa</h3>
+    <button class="menu-row" id="voiceButton" type="button" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-sound"/></svg>Ler respostas em voz alta<em></em></button>
+    <button class="menu-row" id="exportChat" type="button"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Baixar conversa</button>
+    <button class="menu-row" id="clearChat" type="button"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg>Limpar conversa</button>
+    <h3>Virgílio</h3>
+    <button class="menu-row" id="avatarButton" type="button"><span class="avatar" id="avatarLetters">?</span>O que ele sabe sobre você</button>
+    <button class="menu-row" id="extButton" type="button"><svg class="i" aria-hidden="true"><use href="#i-puzzle"/></svg>Extensões e servidor de IA<em id="extCount">0</em></button>
+    <button class="menu-row" id="themeButton" type="button" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg>Modo escuro<em></em></button>
+    <button class="menu-row" id="updateButton" type="button"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg>Novidades<em>6.2</em></button>
+    <a class="menu-row" id="telegramLink" href="https://t.me/share/url" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-share"/></svg>Compartilhar no Telegram</a>
+    <h3>Abrir em outra aba</h3>
+    <div class="app-links">
+      <a class="app-link" href="https://drive.google.com" target="_blank" rel="noopener"><span class="app-mark drive">D</span>Drive</a>
+      <a class="app-link" href="https://docs.google.com" target="_blank" rel="noopener"><span class="app-mark docs">D</span>Docs</a>
+      <a class="app-link" href="https://sheets.google.com" target="_blank" rel="noopener"><span class="app-mark sheets">S</span>Sheets</a>
+      <a class="app-link" href="https://github.com" target="_blank" rel="noopener"><span class="app-mark github">G</span>GitHub</a>
+      <a class="app-link" href="https://www.canva.com" target="_blank" rel="noopener"><span class="app-mark canva">C</span>Canva</a>
+      <a class="app-link" href="https://mail.google.com" target="_blank" rel="noopener"><span class="app-mark mail">@</span>E-mail</a>
+    </div>
+    <p class="disclaimer">Funciona no seu navegador. Pesquisa, clima, tradutor, moedas e IA usam a internet.</p>
+  </dialog>
+
+  <dialog id="labDialog" class="lab-dialog" aria-labelledby="labTitle">
+    <div class="menu-head"><h2 id="labTitle">Ferramentas</h2><button class="close-button" type="button" data-close aria-label="Fechar">×</button></div>
+    <div class="lab-tabs" role="tablist" aria-label="Ferramentas">
+      <button class="lab-tab active" data-lab="math" role="tab" aria-selected="true" type="button">Matemática</button>
+      <button class="lab-tab" data-lab="convert" role="tab" aria-selected="false" type="button">Conversor</button>
+      <button class="lab-tab" data-lab="code" role="tab" aria-selected="false" type="button">Desenvolvimento</button>
+      <button class="lab-tab" data-lab="image" role="tab" aria-selected="false" type="button">Imagens</button>
+    </div>
+    <div class="lab-body">
+      <div class="lab-view active" id="mathView" data-view="math" role="tabpanel">
+        <div class="tool-intro"><strong>Calculadora rápida</strong><span>Operações, potência, raiz, fatorial, equações (ex.: 2x + 3 = 11), porcentagem e regra de três.</span></div>
+        <div class="math-tools">
+          <form class="tool-box" id="calculatorForm">
+            <label for="calculatorInput">Expressão</label>
+            <div class="tool-input-row"><input id="calculatorInput" placeholder="Ex.: (18 * 4) + 12 / 2 ou x² - 5x + 6 = 0" autocomplete="off"><button class="small-button" type="submit">Calcular</button></div>
+            <output id="calculatorResult" class="tool-result"></output>
+          </form>
+          <form class="tool-box" id="percentageForm">
+            <label for="percentageValue">Porcentagem</label>
+            <div class="compact-fields"><input id="percentageValue" type="number" step="any" placeholder="20"><span>% de</span><input id="percentageBase" type="number" step="any" placeholder="250"><button class="small-button" type="submit">=</button></div>
+            <output id="percentageResult" class="tool-result"></output>
+          </form>
+          <form class="tool-box" id="ruleForm">
+            <label for="ruleA">Regra de três</label>
+            <div class="compact-fields"><input id="ruleA" type="number" step="any" placeholder="A"><span>→</span><input id="ruleB" type="number" step="any" placeholder="B"><span>→</span><input id="ruleC" type="number" step="any" placeholder="C"><button class="small-button" type="submit">=</button></div>
+            <output id="ruleResult" class="tool-result"></output>
+          </form>
+        </div>
+      </div>
+      <div class="lab-view" id="convertView" data-view="convert" role="tabpanel">
+        <div class="tool-intro"><strong>Conversor de unidades</strong><span>Comprimento, massa, volume, tempo, dados, velocidade, área e temperatura.</span></div>
+        <form class="converter-box" id="converterForm">
+          <input id="convertValue" type="number" step="any" placeholder="Valor" required>
+          <select id="convertFrom" aria-label="Unidade de origem"></select>
+          <button class="icon-button" id="swapUnits" type="button" title="Inverter unidades">⇄</button>
+          <select id="convertTo" aria-label="Unidade de destino"></select>
+          <button class="small-button" type="submit">Converter</button>
+        </form>
+        <output id="converterResult" class="tool-result converter-result"></output>
+      </div>
+      <div class="lab-view" id="codeView" data-view="code" role="tabpanel">
+        <div class="tool-intro"><strong>Gerador de estrutura</strong><span>Escolha o tipo e o modelo. Ou peça no chat: "crie um jogo da velha em HTML".</span></div>
+        <div class="code-tools">
+          <select id="codeType" aria-label="Tipo de arquivo"><option value="html">HTML</option><option value="css">CSS</option><option value="js">JavaScript</option><option value="py">Python</option><option value="php">PHP</option></select>
+          <select id="codeTemplate" aria-label="Modelo"></select>
+          <input id="codeName" placeholder="Nome do projeto" value="meu-projeto">
+          <button class="small-button" id="generateCode" type="button">Gerar estrutura</button>
+        </div>
+        <div class="code-actions" id="codeActions" hidden>
+          <button class="ghost-button small" id="copyCode" type="button">Copiar</button>
+          <button class="ghost-button small" id="downloadCode" type="button">Baixar arquivo</button>
+          <button class="ghost-button small" id="previewCode" type="button">Testar</button>
+        </div>
+        <div class="code-head lab-code-head"><span id="codeLangBadge">Código</span></div>
+        <pre class="code-output"><code id="codeOutput">// Escolha as opções acima e clique em "Gerar estrutura".</code></pre>
+      </div>
+      <div class="lab-view" id="imageView" data-view="image" role="tabpanel">
+        <div class="tool-intro"><strong>Gerador de imagens</strong><span>Transforme ideias em uma composição visual. A mesma descrição sempre gera a mesma arte.</span></div>
+        <div class="image-generator">
+          <div class="image-controls">
+            <input id="imagePrompt" type="text" placeholder="Descreva a imagem que você quer criar" value="Ideia criativa para revisão de projeto">
+            <select id="imageStyle" aria-label="Estilo da imagem">
+              <option value="abstrato">Abstrato</option>
+              <option value="paisagem">Paisagem</option>
+              <option value="tecnologia">Tecnologia</option>
+              <option value="minimalista">Minimalista</option>
+            </select>
+            <button class="small-button" id="generateImage" type="button">Gerar</button>
+          </div>
+          <div class="image-preview-wrap">
+            <img id="imagePreview" alt="Preview da imagem gerada" hidden>
+            <p id="imageCaption">Uma nova visualização aparecerá aqui.</p>
+            <button class="ghost-button small" id="downloadImage" type="button" hidden>Baixar PNG</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
 
   <dialog id="taskDialog" class="task-dialog">
     <form method="dialog" id="taskForm">
       <button class="close-button" type="button" aria-label="Fechar">×</button>
-      <span class="section-kicker">Um passo de cada vez</span>
       <h2>Adicionar tarefa</h2>
       <label for="taskTitle">O que precisa ser feito?</label>
       <input id="taskTitle" required maxlength="90" placeholder="Ex.: revisar apresentação do projeto">
       <div class="form-row"><div><label for="taskCategory">Área</label><select id="taskCategory"><option>Trabalho</option><option>Pessoal</option><option>Estudo</option><option>Casa</option></select></div><div><label for="taskPriority">Prioridade</label><select id="taskPriority"><option value="high">Alta</option><option value="medium" selected>Média</option><option value="low">Baixa</option></select></div></div>
       <label for="taskDuration">Tempo estimado</label><select id="taskDuration"><option value="15">15 minutos</option><option value="25" selected>25 minutos</option><option value="45">45 minutos</option><option value="60">1 hora</option><option value="90">1h30</option><option value="120">2 horas</option></select>
-      <label for="taskPeriod">Quando fazer?</label><select id="taskPeriod"><option value="">Tanto faz (o Virgílio escolhe)</option><option value="manha">🌅 Manhã</option><option value="tarde">☀️ Tarde</option><option value="noite">🌙 Noite</option></select>
+      <label for="taskPeriod">Quando fazer?</label><select id="taskPeriod"><option value="">Tanto faz (o Virgílio escolhe)</option><option value="manha">Manhã</option><option value="tarde">Tarde</option><option value="noite">Noite</option></select>
       <label class="date-check"><input type="checkbox" id="taskToday" checked><span>Fazer hoje</span></label>
-      <button class="primary-button full" type="submit" value="save">Adicionar tarefa <span>→</span></button>
+      <button class="primary-button full" type="submit" value="save">Adicionar tarefa</button>
     </form>
   </dialog>
 
   <dialog id="extDialog" class="ext-dialog">
     <form method="dialog">
       <button class="close-button" value="cancel" aria-label="Fechar">×</button>
-      <span class="section-kicker">Deixe o Virgílio do seu jeito</span>
       <h2>Extensões</h2>
       <p class="ext-sub">Ligue só o que você usa. A escolha fica salva neste navegador.</p>
       <div class="ext-grid" id="extGrid"></div>
@@ -299,22 +280,22 @@
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="js/core.js?v=6.1"></script>
-  <script src="js/mascot.js?v=6.1"></script>
-  <script src="js/math.js?v=6.1"></script>
-  <script src="js/templates-extra.js?v=6.1"></script>
-  <script src="js/templates-programs.js?v=6.1"></script>
-  <script src="js/codegen.js?v=6.1"></script>
-  <script src="js/highlight.js?v=6.1"></script>
-  <script src="js/image.js?v=6.1"></script>
-  <script src="js/knowledge.js?v=6.1"></script>
-  <script src="js/ai.js?v=6.1"></script>
-  <script src="js/brain.js?v=6.1"></script>
-  <script src="js/extensions.js?v=6.1"></script>
-  <script src="js/games.js?v=6.1"></script>
-  <script src="js/dialogue.js?v=6.1"></script>
-  <script src="js/planner.js?v=6.1"></script>
-  <script src="js/business.js?v=6.1"></script>
-  <script src="js/app.js?v=6.1"></script>
+  <script src="js/core.js?v=6.2"></script>
+  <script src="js/mascot.js?v=6.2"></script>
+  <script src="js/math.js?v=6.2"></script>
+  <script src="js/templates-extra.js?v=6.2"></script>
+  <script src="js/templates-programs.js?v=6.2"></script>
+  <script src="js/codegen.js?v=6.2"></script>
+  <script src="js/highlight.js?v=6.2"></script>
+  <script src="js/image.js?v=6.2"></script>
+  <script src="js/knowledge.js?v=6.2"></script>
+  <script src="js/ai.js?v=6.2"></script>
+  <script src="js/brain.js?v=6.2"></script>
+  <script src="js/extensions.js?v=6.2"></script>
+  <script src="js/games.js?v=6.2"></script>
+  <script src="js/dialogue.js?v=6.2"></script>
+  <script src="js/planner.js?v=6.2"></script>
+  <script src="js/business.js?v=6.2"></script>
+  <script src="js/app.js?v=6.2"></script>
 </body>
 </html>

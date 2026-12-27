@@ -76,7 +76,7 @@ def criar_app(config: Config | None = None, cliente=None) -> FastAPI:
     modelos = carregar(config.pasta_modelos)
     limite = Limite(config.limite_minuto, config.limite_dia)
 
-    app = FastAPI(title="Virgílio", version="6.1")
+    app = FastAPI(title="Virgílio", version="6.2")
     app.add_middleware(CORSMiddleware, allow_origins=config.origens,
                        allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
 

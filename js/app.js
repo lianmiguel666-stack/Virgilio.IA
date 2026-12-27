@@ -57,25 +57,24 @@
     const h = now.getHours();
     $('#greeting').textContent = h < 5 ? 'Boa noite' : h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
     $('#userName').textContent = settings.name ? ', ' + settings.name : '';
-    $('#dateLabel').textContent = now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
-    $('#todayLabel').textContent = now.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }).replace('.', '');
-    $('#avatarButton').textContent = settings.name ? settings.name.slice(0, 2).toUpperCase() : '?';
+    $('#avatarLetters').textContent = settings.name ? settings.name.slice(0, 2).toUpperCase() : '?';
     // deixa tudo com o nome de quem está usando
     const first = settings.name ? settings.name.split(' ')[0] : '';
-    const sub = $('#heroSubtitle');
-    if (sub) sub.textContent = first ? `${first}, o Virgílio está pronto para conversar, organizar seu dia e criar com você.` : 'Converse com o Virgílio, organize o dia e crie coisas.';
+    $('#heroSubtitle').textContent = first ? 'O que precisa sair do papel hoje?' : '';
     const input = $('#chatInput');
     if (input) input.placeholder = first ? `Fale com o Virgílio, ${first}...` : 'Fale com o virgilio.ia...';
     document.title = first ? `virgilio.ia · ${first}` : 'virgilio.ia';
   }
 
+  // botão do menu que liga e desliga
+  function setSwitch(btn, on) { btn.setAttribute('aria-pressed', on); $('em', btn).textContent = on ? 'Ligado' : 'Desligado'; }
+
   function setTheme(theme) {
     settings.theme = theme; saveSettings();
     const dark = theme === 'dark' || (theme === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-    $('#themeButton').textContent = dark ? '☀️' : '🌙';
-    $('#themeButton').title = dark ? 'Modo claro' : 'Modo escuro';
-    document.querySelector('meta[name="theme-color"]').content = dark ? '#0b1220' : '#f2f6fc';
+    setSwitch($('#themeButton'), dark);
+    document.querySelector('meta[name="theme-color"]').content = dark ? '#10131a' : '#ffffff';
   }
 
   function initHeader() {
@@ -89,7 +88,8 @@
     $('#telegramLink').href = share.toString();
 
     $('#updateButton').addEventListener('click', () => {
-      addMessage('ai', p('<b>Novidades da versão 6.1</b>') + list([
+      addMessage('ai', p('<b>Novidades da versão 6.2</b>') + list([
+        'Tela nova: o chat no centro, as tarefas ao lado e o resto no <b>Menu</b>',
         'Lembretes entendem "amanhã às 9h", "às 3 da tarde" e "em 1 hora e meia"',
         'Contas faladas, como "2 mais 2", números como 1.000 e descontos como "200 - 10%"',
         'O "Foco de hoje" recomeça todo dia e o que você passou para amanhã aparece no dia certo',
@@ -97,8 +97,7 @@
         'Modelos de negócio: atendo por uma loja, um estúdio ou uma central de TI usando só os documentos dela',
         'Botão de atendimento para colocar em qualquer site (pasta <b>widget/</b>)',
         'Sem servidor, tudo continua funcionando como antes'
-      ]) + p('Para ligar, toque em 🧩. Escreva <b>ajuda</b> para ver exemplos de tudo.'));
-      $('#chatWindow').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      ]) + p('Para ligar, abra <b>Menu → Extensões e servidor de IA</b>. Escreva <b>ajuda</b> para ver exemplos de tudo.'));
     });
     $('#avatarButton').addEventListener('click', () => sendToChat('o que você sabe sobre mim'));
   }
@@ -172,6 +171,12 @@
     }
   };
 
+  // uma linha só, em texto, com o que importa primeiro
+  function taskMeta(t) {
+    const when = [t.today ? 'Hoje' : t.day ? new Date(t.day + 'T12:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', '') : '', { manha: 'manhã', tarde: 'tarde', noite: 'noite' }[t.period]].filter(Boolean).join(', ');
+    return [t.status === 'doing' ? '<b class="now">Em andamento</b>' : '', t.priority !== 'medium' && t.status !== 'done' ? `<b class="${t.priority}">${PRIORITY_LABEL[t.priority]}</b>` : '', when, t.duration + ' min', escapeHtml(t.category)].filter(Boolean).join(' · ');
+  }
+
   function renderTasks() {
     const q = normalize($('#taskSearch').value);
     const visible = sortedTasks(tasks.filter((t) => {
@@ -185,18 +190,11 @@
         <button class="task-check" data-action="toggle" type="button" aria-label="${t.status === 'done' ? 'Reabrir' : 'Concluir'} tarefa">${t.status === 'done' ? '✓' : ''}</button>
         <div class="task-main">
           <div class="task-title">${escapeHtml(t.title)}</div>
-          <div class="task-meta">
-            <span class="tag ${t.priority}">${PRIORITY_LABEL[t.priority]}</span>
-            <span class="tag">${escapeHtml(t.category)}</span>
-            <span class="tag">${t.duration} min</span>
-            ${t.today ? '<span class="tag today">Hoje</span>' : ''}
-            ${t.period ? `<span class="tag period">${{ manha: '🌅 Manhã', tarde: '☀️ Tarde', noite: '🌙 Noite' }[t.period] || ''}</span>` : ''}
-            ${t.status === 'doing' ? '<span class="tag medium">Em andamento</span>' : ''}
-          </div>
+          <div class="task-meta">${taskMeta(t)}</div>
         </div>
         <div class="task-actions">
           ${t.status !== 'done' ? `<button data-action="doing" type="button">${t.status === 'doing' ? 'Pausar' : 'Iniciar'}</button>` : ''}
-          <button data-action="delete" type="button" aria-label="Excluir">Excluir</button>
+          <button data-action="delete" type="button" aria-label="Excluir ${escapeHtml(t.title)}">Excluir</button>
         </div>
       </div>`).join('');
 
@@ -211,9 +209,12 @@
   function renderStats() {
     const todays = tasks.filter((t) => t.today);
     const doneToday = todays.filter((t) => t.status === 'done').length;
-    $('#focusCount').innerHTML = `${doneToday}<span>/${todays.length}</span>`;
+    $('#focusCount').textContent = todays.length ? `${doneToday} de ${todays.length}` : '';
+    const open = tasks.filter((t) => t.status !== 'done').length;
+    $('#openCount').textContent = open;
+    $('#openCount').hidden = !open;
     $('#focusProgress').style.width = todays.length ? (doneToday / todays.length * 100) + '%' : '0';
-    $('#focusCaption').textContent = !todays.length ? 'Comece adicionando uma tarefa'
+    $('#focusCaption').textContent = !todays.length ? 'Nada marcado para hoje'
       : doneToday === todays.length ? 'Dia concluído. Mandou bem!'
       : `Faltam ${todays.length - doneToday} para fechar o dia`;
     $('#doingCount').textContent = tasks.filter((t) => t.status === 'doing').length;
@@ -290,7 +291,7 @@
     const m = String(Math.floor(focus.left / 60)).padStart(2, '0');
     const s = String(focus.left % 60).padStart(2, '0');
     $('#focusTimer').textContent = m + ':' + s;
-    $('#focusLabel').textContent = focus.timer ? 'Pausar' : focus.left < focus.total ? 'Continuar' : 'Iniciar';
+    $('#focusLabel').textContent = focus.timer ? 'Pausar' : focus.left < focus.total ? 'Continuar' : 'Foco';
     $('#focusButton').classList.toggle('running', !!focus.timer);
     document.title = focus.timer ? `${m}:${s} · foco | virgilio.ia` : settings.name ? `virgilio.ia · ${settings.name.split(' ')[0]}` : 'virgilio.ia';
   }
@@ -490,9 +491,7 @@
 
   function setVoice(on) {
     settings.voice = on; saveSettings();
-    $('#voiceButton').textContent = on ? '🔊' : '🔈';
-    $('#voiceButton').title = on ? 'Desativar voz' : 'Ler respostas em voz alta';
-    $('#voiceButton').classList.toggle('on', on);
+    setSwitch($('#voiceButton'), on);
     if (!on && 'speechSynthesis' in window) speechSynthesis.cancel();
   }
 
@@ -545,6 +544,9 @@
   let busy = false;
   let chatRound = 0; // muda quando a conversa é limpa
 
+  // conversa vazia mostra a saudação; a primeira mensagem dá lugar ao chat
+  function showHero() { $('#chatPanel').classList.toggle('empty', !chatHistory.length); }
+
   function addMessage(role, html, save = true) {
     const win = $('#chatWindow');
     const el = document.createElement('div');
@@ -560,6 +562,7 @@
       chatHistory = chatHistory.slice(-60);
       saveChat();
     }
+    showHero();
     return el;
   }
 
@@ -571,12 +574,8 @@
       addMessage('ai', V.dialog.askName(), false);
       return;
     }
-    if (!chatHistory.length) {
-      addMessage('ai', p(`Oi${settings.name ? ', ' + escapeHtml(settings.name) : ''}. Eu sou o <b>virgilio.ia</b> e organizo o ruído com você. O que precisa sair do papel hoje?`) +
-        p('<small>Dica: escreva "ajuda" para ver tudo o que eu sei fazer, ou toque no 🎤 para falar comigo.</small>'));
-      return;
-    }
     chatHistory.forEach((m) => { const el = addMessage(m.role, m.html, false); $('time', el).textContent = m.time; });
+    showHero();
   }
 
   async function sendToChat(text) {
@@ -667,32 +666,11 @@
   function initBard() {
     const wrap = $('#assistantBard');
     if (!V.bard || !wrap) return;
-    V.bard.mount(wrap, { size: 54 });
+    V.bard.mount(wrap, { size: 40 });
 
-    // bardo grande na saudação, com uma dica do dia
-    const hero = $('#heroBard');
-    if (hero) {
-      V.bard.mount(hero, { size: 84 });
-      const tips = ['Pergunte sobre o GTA 6!', 'Peça "jogo de adivinhação em PHP".', 'Diga "conte uma história sobre piratas".', 'Experimente "me lembre em 5 minutos de alongar".', 'Peça "agenda de contatos em python".', 'Diga "toque uma música" 🎵'];
-      $('#heroTip').textContent = V.pick(tips);
-      hero.addEventListener('click', () => $('#assistantBard').click());
-    }
-    $$('[data-hero-send]').forEach((b) => b.addEventListener('click', () => {
-      sendToChat(b.dataset.heroSend);
-      $('#chatWindow').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }));
-
-    // expandir o chat em tela cheia
-    $('#expandChat').addEventListener('click', () => {
-      const panel = $('.assistant-panel');
-      const on = panel.classList.toggle('expanded');
-      document.body.classList.toggle('chat-expanded', on);
-      $('#expandChat').textContent = on ? '✕' : '⤢';
-      $('#expandChat').title = on ? 'Sair da tela cheia' : 'Chat em tela cheia';
-      $('#chatWindow').scrollTop = $('#chatWindow').scrollHeight;
-      $('#chatInput').focus();
-    });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('.assistant-panel').classList.contains('expanded')) $('#expandChat').click(); });
+    // bardo grande na saudação
+    V.bard.mount($('#heroBard'), { size: 120 });
+    $('#heroBard').addEventListener('click', () => wrap.click());
     wrap.addEventListener('click', () => {
       if (V.extensions?.isOn('musica')) {
         const title = V.bard.playSong();
@@ -703,6 +681,43 @@
       bubble.classList.add('show');
       clearTimeout(initBard.t); initBard.t = setTimeout(() => bubble.classList.remove('show'), 3000);
     });
+  }
+
+  /* =========================================================
+     Menu, ferramentas e painel de tarefas
+     ========================================================= */
+  function initPanels() {
+    const menu = $('#menuDialog'), lab = $('#labDialog');
+    const small = window.matchMedia('(max-width: 900px)');
+    const body = document.body;
+
+    $('#menuButton').addEventListener('click', () => menu.showModal());
+    [menu, lab].forEach((d) => d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-close]')) d.close(); }));
+    menu.addEventListener('click', (e) => {
+      const row = e.target.closest('.menu-row, .app-link');
+      if (!row || row.hasAttribute('aria-pressed')) return; // liga/desliga deixa o menu aberto
+      menu.close();
+      if (row.dataset.openLab) { showLab(row.dataset.openLab); lab.showModal(); }
+    });
+
+    // no computador o painel começa aberto e a escolha fica salva; no celular ele abre por cima
+    const sync = () => {
+      body.classList.toggle('side-hidden', settings.side === false);
+      $('#sideButton').setAttribute('aria-expanded', small.matches ? body.classList.contains('side-open') : settings.side !== false);
+    };
+    const closeSide = () => { body.classList.remove('side-open'); sync(); };
+    $('#sideButton').addEventListener('click', () => {
+      if (small.matches) body.classList.toggle('side-open');
+      else { settings.side = settings.side === false; saveSettings(); }
+      sync();
+    });
+    $('#sideClose').addEventListener('click', closeSide);
+    $('#sideShade').addEventListener('click', closeSide);
+    $('#planDayButton').addEventListener('click', closeSide);
+    small.addEventListener('change', closeSide);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeSide(); $('#taskMore').open = false; } });
+    document.addEventListener('click', (e) => { if (!e.target.closest('#taskMore')) $('#taskMore').open = false; });
+    sync();
   }
 
   /* =========================================================
@@ -718,6 +733,7 @@
     initVoice();
     initChat();
     initBard();
+    initPanels();
     V.extensions?.init();
     V.ai?.init();
     $('#focusButton').addEventListener('click', () => (focus.timer ? stopFocus() : startFocus()));

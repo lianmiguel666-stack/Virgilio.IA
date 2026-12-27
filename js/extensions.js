@@ -1,6 +1,6 @@
 /* =========================================================
    virgilio.ia — extensões
-   Cada extensão pode ser ligada/desligada no painel 🧩.
+   Cada extensão pode ser ligada/desligada em Menu → Extensões.
    Uma extensão pode trazer habilidades novas para o chat
    (skills), um widget na tela, ou as duas coisas.
 
@@ -292,7 +292,7 @@
       if (target && /(desativ|deslig|desabilit)/.test(n)) { toggle(target.id, false); return p(`🧩 Extensão <b>${target.name}</b> desligada.`); }
       if (target && /(ativ|lig|habilit)/.test(n)) { toggle(target.id, true); return p(`🧩 Extensão <b>${target.name}</b> ligada.`); }
       if (/(abr|mostr|painel|configur)/.test(n)) V.extensions.open();
-      return p('🧩 Suas extensões (ligue e desligue no botão 🧩 lá em cima, ou diga "ligar extensão clima"):') + list(EXTENSIONS.map((e) => `${e.icon} ${e.name}: <b>${isOn(e.id) ? 'ligada' : 'desligada'}</b>`));
+      return p('🧩 Suas extensões (ligue e desligue em Menu → Extensões, ou diga "ligar extensão clima"):') + list(EXTENSIONS.map((e) => `${e.icon} ${e.name}: <b>${isOn(e.id) ? 'ligada' : 'desligada'}</b>`));
     }
   });
 

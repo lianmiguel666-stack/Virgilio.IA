@@ -28,7 +28,7 @@ Quem responde é **Virgílio, o bardo**: um mascote em pixel art que fica parado
 | 🧩 Extensões | `toque uma música`, `conte uma história sobre dragões`, `faça um poema sobre o mar`, `nota: ...`, `traduza para inglês: bom dia`, `100 dólares em reais` |
 | ⚙️ Ajustes | `modo escuro`, `ative a voz`, botão 🎤 para falar com ele |
 
-Também tem: painel de tarefas com filtros e exportação, modo foco (Pomodoro), calculadora segura (sem `eval`), conversor de unidades, gerador de código e gerador de imagens no "Laboratório".
+Também tem: painel de tarefas com filtros e exportação, modo foco (Pomodoro), calculadora segura (sem `eval`), conversor de unidades, gerador de código e gerador de imagens, tudo no **Menu**.
 
 ## IA e modelos de negócio (v6)
 
@@ -52,7 +52,7 @@ python -m uvicorn servidor.app.main:app --env-file servidor/.env
 
 Ou `docker compose up --build`. Depois abra:
 
-- <http://localhost:8000>: o Virgílio completo. Escolha o modelo no botão 🧩.
+- <http://localhost:8000>: o Virgílio completo. Escolha o modelo em **Menu → Extensões e servidor de IA**.
 - <http://localhost:8000/widget/>: teste do botão de atendimento.
 
 **Colocar no site de um cliente:**
@@ -114,7 +114,7 @@ Os programas foram testados rodando de verdade em Node 22, Python 3 e PHP 8.
 
 ## Extensões
 
-No botão 🧩 do topo você liga e desliga:
+Em **Menu → Extensões** você liga e desliga:
 
 | Extensão | O que faz |
 | --- | --- |
