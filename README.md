@@ -178,3 +178,7 @@ Abra `js/brain.js` e adicione um item na lista `SKILLS`:
 ```
 
 A primeira habilidade cujo `test` der verdadeiro responde. Coloque as mais específicas antes das mais genéricas.
+
+## Créditos
+
+Criado por **Lian Evangelista**, com a ajuda do [Claude](https://claude.com), a IA da Anthropic, na verificação de bugs e nos testes.
